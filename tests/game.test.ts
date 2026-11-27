@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { chordText, voiceInRange } from '../src/theory/chords';
 import { ChordWindow } from '../src/game/chordWindow';
-import { DAILY_GATES, dailyLabel, dailyNumber, dailySeed, shareCardText, strataBlocks, utcDateKey } from '../src/game/daily';
+import { DAILY_GATES, dailyLabel, dailyNumber, dailySeed, localDateKey, shareCardText, strataBlocks } from '../src/game/daily';
 import { Persistence, type KV } from '../src/game/persistence';
 import * as S from '../src/game/scoring';
 import { GameSession, type RunSummary } from '../src/game/session';
@@ -11,11 +11,12 @@ const breach = (over: Partial<S.BreachInput> = {}): S.BreachInput => ({
 });
 
 describe('Daily Trench seeding', () => {
-  it('uses the UTC date and a sequential run number', () => {
-    expect(utcDateKey(new Date(Date.UTC(2026, 10, 27, 23, 59)))).toBe('2026-11-27');
-    expect(dailyNumber('2026-11-27')).toBe(482);
-    expect(dailyNumber('2026-11-28')).toBe(483);
-    expect(dailyLabel('2026-11-27')).toBe('NOV 27 · #482');
+  it('uses the local calendar date (like the Reharm Daily hub) and a sequential run number', () => {
+    expect(localDateKey(new Date(2026, 10, 27, 23, 59))).toBe('2026-11-27');
+    expect(localDateKey(new Date(2026, 10, 28, 0, 1))).toBe('2026-11-28');
+    expect(dailyNumber('2026-11-27')).toBe(1);
+    expect(dailyNumber('2026-11-28')).toBe(2);
+    expect(dailyLabel('2026-12-05')).toBe('DEC 5 · #9');
   });
 
   it('gives every player the same chord sequence for a date', () => {
@@ -139,7 +140,7 @@ describe('share card and persistence', () => {
       accuracy: 0.946, peakMultiplier: 4, outcomes,
     });
     expect(text.split('\n')).toEqual([
-      'CHORD TRENCH · DAILY #482',
+      'CHORD TRENCH · DAILY #1',
       '🟩🟩🟥⬛⬛⬛⬛⬛⬛⬛',
       '2,625m · RANK B',
       '14/15 gates breached · 94.6% accuracy · Peak ×4',

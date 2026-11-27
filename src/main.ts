@@ -1,6 +1,7 @@
 import '../design/tokens.css';
 import '../design/preview.css';
 import './styles/runtime.css';
+import './styles/game-ui.css';
 import { App } from './ui/App';
 
 const app = new App();

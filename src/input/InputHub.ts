@@ -2,7 +2,7 @@
  * Merges QWERTY, pointer/multi-touch and Web MIDI into one note stream. A note sounds while any
  * source holds it, so overlapping sources never cause stuck or double notes.
  */
-import { CODE_TO_MIDI } from './keymap';
+import { DEFAULT_BASE, OCTAVE_DOWN, OCTAVE_UP, QWERTY_LAYOUT, clampBase } from './keymap';
 
 export type Source = 'key' | 'pointer' | 'midi';
 
@@ -47,23 +47,54 @@ export class InputHub {
   releaseAll(): void {
     for (const [midi] of this.holders) for (const l of this.listeners) l.noteOff(midi, 'key');
     this.holders.clear();
+    this.keyDown.clear();
   }
 
   held(): number[] {
     return [...this.holders.keys()];
   }
 
-  // ------------------------------------------------------------- QWERTY
+  // ------------------------------------------------------------- QWERTY (Reharm Lab layout)
 
-  /** Returns true if the event was a note key (and was handled). */
+  /** MIDI note under A. Always a C. */
+  qwertyBase = DEFAULT_BASE;
+  onOctave: (base: number) => void = () => {};
+  /** physical key → the note it started, so key-up releases the right pitch after an octave shift */
+  private keyDown = new Map<string, number>();
+
+  setQwertyBase(base: number): void {
+    this.qwertyBase = clampBase(base);
+  }
+
+  /** Returns true if the event was a piano key or octave key (and was handled). */
   handleKey(e: KeyboardEvent, down: boolean): boolean {
-    if (e.ctrlKey || e.metaKey || e.altKey) return false;
-    const midi = CODE_TO_MIDI.get(e.code);
-    if (midi === undefined) return false;
+    // Key-up always releases (even with a modifier held), or the note would stick.
+    if (down && (e.ctrlKey || e.metaKey || e.altKey)) return false;
+    if (!down) {
+      const midi = this.keyDown.get(e.code);
+      if (midi === undefined) return false;
+      e.preventDefault();
+      this.keyDown.delete(e.code);
+      this.release(midi, `key:${e.code}`, 'key');
+      return true;
+    }
+    const offset = QWERTY_LAYOUT[e.code];
+    const isShift = e.code === OCTAVE_DOWN || e.code === OCTAVE_UP;
+    if (offset === undefined && !isShift) return false;
     e.preventDefault();
-    if (down && e.repeat) return true;
-    if (down) this.press(midi, `key:${e.code}`, 'key');
-    else this.release(midi, `key:${e.code}`, 'key');
+    if (e.repeat) return true; // auto-repeat is not a new strike
+    if (isShift) {
+      const next = clampBase(this.qwertyBase + (e.code === OCTAVE_UP ? 12 : -12));
+      if (next !== this.qwertyBase) {
+        this.qwertyBase = next;
+        this.onOctave(next);
+      }
+      return true;
+    }
+    if (this.keyDown.has(e.code)) return true;
+    const midi = this.qwertyBase + offset;
+    this.keyDown.set(e.code, midi);
+    this.press(midi, `key:${e.code}`, 'key');
     return true;
   }
 

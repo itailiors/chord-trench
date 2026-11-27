@@ -1,0 +1,139 @@
+/* ============================================================================
+   Game-owned UI added after the design handoff, built only from design/tokens.css:
+   Reharm Daily bridge, quick home button, How-to-Play demo, narrow-phone HUD fit.
+   ============================================================================ */
+
+/* Reharm Daily bridge (ReharmLab-Dailys/design/bridge-spec.md §2): the shared strip +
+   next-card markup, skinned through the --bridge-* contract with Hadal Resonance tokens. */
+.ct-shell {
+  --bridge-bg: rgba(3, 7, 12, 0.72);
+  --bridge-elevated: var(--ct-surface-elevated);
+  --bridge-border: var(--ct-titanium-border);
+  --bridge-text: var(--ct-ink-primary);
+  --bridge-muted: var(--ct-ink-secondary);
+  --bridge-accent: var(--ct-brass-bright);
+  --bridge-accent-ink: #160e04;
+  --bridge-font: var(--ct-font-body);
+  --bridge-mono: var(--ct-font-mono);
+}
+
+.daily-bridge-bar {
+  flex: 0 0 38px;
+  height: 38px;
+  margin: -20px -28px 0;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bridge-bg);
+  border-bottom: 1px solid var(--bridge-border);
+  backdrop-filter: blur(8px);
+  font-family: var(--bridge-font);
+  font-size: 12.5px;
+}
+
+.daily-bridge-bar a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  text-decoration: none;
+}
+
+.daily-bridge-bar a::before {
+  content: '';
+  position: absolute;
+  inset: -3px -6px;
+}
+
+.daily-back-link { color: var(--bridge-accent); font-weight: 600; }
+.daily-back-link:hover { text-decoration: underline; }
+.daily-ritual-mini { color: var(--bridge-muted); font-family: var(--bridge-mono); font-size: 11px; }
+
+.daily-next-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 12px 14px;
+  background: var(--bridge-elevated);
+  border: 1px solid var(--bridge-border);
+  border-radius: var(--ct-radius-md);
+  font-family: var(--bridge-font);
+}
+
+.daily-next-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+.daily-next-eyebrow {
+  font-family: var(--bridge-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bridge-muted);
+}
+
+.daily-next-title { color: var(--bridge-text); font-size: 14px; }
+
+.daily-next-practice {
+  color: var(--bridge-muted);
+  font-size: 12.5px;
+  text-underline-offset: 2px;
+}
+
+.daily-next-practice:hover { color: var(--bridge-text); }
+
+.daily-next-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--ct-radius-sm);
+  background: var(--ct-grad-brass);
+  color: var(--bridge-accent-ink);
+  font-family: var(--ct-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+}
+
+/* Quick way home during a dive (top-left of the chasm, outside the gate safe zone). */
+.ct-home-btn {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  z-index: var(--ct-z-hud);
+  height: 30px;
+  padding: 0 10px;
+}
+
+/* Armed state: a second tap within 2.5s surfaces (prevents losing a run to a stray click). */
+[data-action="home"].is-armed {
+  border-color: var(--ct-tension);
+  color: var(--ct-tension);
+}
+
+/* How-to-Play looping demo */
+.ct-howto-demo {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 4px 0 14px;
+  border-radius: var(--ct-radius-md);
+}
+
+@container (max-width: 767px) {
+  .daily-bridge-bar { margin: -14px -16px 0; }
+  .ct-home-btn { display: none; }
+}
+
+/* Narrow phones (≤ 380px): the mobile HUD holds depth, 4 tubes, combo and 3 buttons. */
+@container (max-width: 380px) {
+  .ct-mobile-hud { gap: 4px; padding: 6px 6px; }
+  .ct-mobile-actions { gap: 3px; }
+  .ct-mobile-actions .ct-icon-btn.is-square { width: 32px; height: 32px; }
+  .ct-hull-tubes.is-compact { width: 56px; gap: 3px; }
+  .ct-stratum-chip { display: none; }
+}

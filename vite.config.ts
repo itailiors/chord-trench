@@ -19,7 +19,8 @@ function designCssUrls(): Plugin {
 }
 
 export default defineConfig({
-  base: '/',
+  // Relative base: works at /chord-trench/ on GitHub Pages and at / locally.
+  base: './',
   publicDir: 'public',
   plugins: [designCssUrls()],
   build: {

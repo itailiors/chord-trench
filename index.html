@@ -8,11 +8,21 @@
   <meta name="description" content="Real-time harmonic arcade descent. Play the chord on each crystalline bulkhead before it hits the threshold. Daily seeded trench, endless mode, MIDI support." />
   <meta property="og:title" content="Chord Trench" />
   <meta property="og:description" content="Dive the abyss. Play the harmonic key. Daily Trench, Endless Descent, Warmup Lab." />
-  <meta property="og:image" content="/assets/art/og-share-card.png" />
+  <meta property="og:image" content="https://itailiors.github.io/chord-trench/assets/art/og-share-card.png" />
+  <meta property="og:url" content="https://itailiors.github.io/chord-trench/" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" type="image/svg+xml" href="/assets/svg/favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="assets/svg/favicon.svg" />
 </head>
 <body>
+  <!-- Home glyph in the icons.svg style (24×24, stroke 1.8, round caps); icons.svg has none. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="ct-icon-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3.5 11.2 12 4l8.5 7.2" />
+      <path d="M6 9.6V20h12V9.6" />
+      <path d="M10 20v-5.2h4V20" />
+    </symbol>
+  </svg>
+
   <div class="ct-shell"
        id="ctShell"
        data-screen="title"
@@ -38,31 +48,41 @@
 
     <!-- ===================================================== TITLE -->
     <section class="ct-screen ct-screen-title" id="screenTitle" aria-label="Title Screen">
+      <!-- Reharm Daily family strip (ReharmLab-Dailys/design/bridge-spec.md §2.2) -->
+      <nav class="daily-bridge-bar" aria-label="Reharm Daily navigation">
+        <a class="daily-back-link" data-hub-link="hub" href="https://itailiors.github.io/reharm-daily/">
+          <span aria-hidden="true">←</span>
+          <span>Reharm Daily</span>
+        </a>
+        <a class="daily-ritual-mini" data-hub-link="hub" href="https://itailiors.github.io/reharm-daily/" aria-label="Open today's Reharm Daily sheet">
+          <span class="daily-mini-count" id="dailyMiniCount">Daily sheet</span>
+        </a>
+      </nav>
       <div class="ct-title-topbar">
         <div class="ct-status-pills">
           <span class="ct-status-pill" id="midiPill">
-            <svg class="ct-icon"><use href="/assets/svg/icons.svg#icon-midi"/></svg>
+            <svg class="ct-icon"><use href="assets/svg/icons.svg#icon-midi"/></svg>
             <span id="midiPillText">MIDI: …</span>
           </span>
           <button class="ct-status-pill is-ready" type="button" data-action="toggle-mute" id="audioPill">
-            <svg class="ct-icon"><use href="/assets/svg/icons.svg#icon-sound"/></svg>
+            <svg class="ct-icon"><use href="assets/svg/icons.svg#icon-sound"/></svg>
             <span id="audioPillText">AUDIO: ON</span>
           </button>
         </div>
         <div class="ct-title-utils">
           <button class="ct-icon-btn" type="button" data-open-overlay="howto" aria-label="How to Play">
-            <svg class="ct-icon"><use href="/assets/svg/icons.svg#icon-help"/></svg>
+            <svg class="ct-icon"><use href="assets/svg/icons.svg#icon-help"/></svg>
             <span class="ct-btn-label">HOW TO PLAY</span>
           </button>
           <button class="ct-icon-btn" type="button" data-open-overlay="settings" aria-label="Settings">
-            <svg class="ct-icon"><use href="/assets/svg/icons.svg#icon-settings"/></svg>
+            <svg class="ct-icon"><use href="assets/svg/icons.svg#icon-settings"/></svg>
             <span class="ct-btn-label">SETTINGS</span>
           </button>
         </div>
       </div>
 
       <div class="ct-title-hero">
-        <img class="ct-wordmark" src="/assets/svg/logo-wordmark.svg" alt="Chord Trench" />
+        <img class="ct-wordmark" src="assets/svg/logo-wordmark.svg" alt="Chord Trench" />
         <p class="ct-tagline">DESCEND THE ABYSS · BREACH THE HARMONIC BULKHEADS</p>
       </div>
 
@@ -70,14 +90,14 @@
         <article class="ct-mode-card ct-mode-primary">
           <div class="ct-mode-head">
             <span class="ct-mode-icon">
-              <svg class="ct-icon"><use href="/assets/svg/icons.svg#icon-endless"/></svg>
+              <svg class="ct-icon"><use href="assets/svg/icons.svg#icon-endless"/></svg>
             </span>
             <span class="ct-mode-badge" id="endlessBestBadge">BEST —</span>
           </div>
           <h2 class="ct-mode-title">ENDLESS DESCENT</h2>
           <p class="ct-mode-desc">Plunge through shifting ocean strata as triads escalate into extended jazz voicings.</p>
           <button class="ct-cta-primary" type="button" data-launch-gameplay="endless">
-            <svg class="ct-icon"><use href="/assets/svg/icons.svg#icon-play"/></svg>
+            <svg class="ct-icon"><use href="assets/svg/icons.svg#icon-play"/></svg>
             <span>DIVE NOW</span>
           </button>
         </article>
@@ -85,7 +105,7 @@
         <article class="ct-mode-card ct-mode-daily">
           <div class="ct-mode-head">
             <span class="ct-mode-icon is-brass">
-              <svg class="ct-icon"><use href="/assets/svg/icons.svg#icon-daily"/></svg>
+              <svg class="ct-icon"><use href="assets/svg/icons.svg#icon-daily"/></svg>
             </span>
             <span class="ct-mode-badge is-live" id="dailyBadge">
               <span class="ct-live-dot"></span>
@@ -95,7 +115,7 @@
           <h2 class="ct-mode-title">DAILY TRENCH</h2>
           <p class="ct-mode-desc" id="dailyDesc">Identical seeded chord sequence worldwide. Compare depth &amp; share your dive card.</p>
           <button class="ct-cta-brass" type="button" data-launch-gameplay="daily">
-            <svg class="ct-icon"><use href="/assets/svg/icons.svg#icon-depth"/></svg>
+            <svg class="ct-icon"><use href="assets/svg/icons.svg#icon-depth"/></svg>
             <span id="dailyCtaText">DAILY DIVE</span>
           </button>
         </article>
@@ -103,7 +123,7 @@
         <article class="ct-mode-card">
           <div class="ct-mode-head">
             <span class="ct-mode-icon">
-              <svg class="ct-icon"><use href="/assets/svg/icons.svg#icon-practice"/></svg>
+              <svg class="ct-icon"><use href="assets/svg/icons.svg#icon-practice"/></svg>
             </span>
             <span class="ct-mode-badge">NO DAMAGE</span>
           </div>
@@ -131,11 +151,14 @@
         </div>
         <div class="ct-mobile-actions">
           <span class="ct-combo-pill" id="mobileComboValue">×1</span>
+          <button class="ct-icon-btn is-square" type="button" data-action="home" aria-label="Surface: back to the title screen">
+            <svg class="ct-icon"><use href="#ct-icon-home"/></svg>
+          </button>
           <button class="ct-icon-btn is-square" type="button" data-action="toggle-hints" aria-label="Toggle Note Hints">
-            <svg class="ct-icon"><use href="/assets/svg/icons.svg#icon-keyboard"/></svg>
+            <svg class="ct-icon"><use href="assets/svg/icons.svg#icon-keyboard"/></svg>
           </button>
           <button class="ct-icon-btn is-square" type="button" data-open-overlay="pause" aria-label="Pause">
-            <svg class="ct-icon"><use href="/assets/svg/icons.svg#icon-pause"/></svg>
+            <svg class="ct-icon"><use href="assets/svg/icons.svg#icon-pause"/></svg>
           </button>
         </div>
       </div>
@@ -144,7 +167,7 @@
         <aside class="ct-rail ct-rail-left" aria-label="Vessel Telemetry">
           <div class="ct-panel ct-depth-panel">
             <div class="ct-panel-header">
-              <svg class="ct-icon"><use href="/assets/svg/icons.svg#icon-depth"/></svg>
+              <svg class="ct-icon"><use href="assets/svg/icons.svg#icon-depth"/></svg>
               <span>DEPTH ALTIMETER</span>
             </div>
             <div class="ct-depth-readout">
@@ -166,7 +189,7 @@
 
           <div class="ct-panel ct-hull-panel">
             <div class="ct-panel-header">
-              <svg class="ct-icon"><use href="/assets/svg/icons.svg#icon-hull"/></svg>
+              <svg class="ct-icon"><use href="assets/svg/icons.svg#icon-hull"/></svg>
               <span>HULL PRESSURE</span>
               <span class="ct-hull-count" id="hudHullCount">4/4</span>
             </div>
@@ -182,6 +205,10 @@
 
         <div class="ct-center-stage">
           <div class="ct-chasm" id="ctChasm">
+            <button class="ct-icon-btn ct-home-btn" type="button" data-action="home" title="Back to the title screen" aria-label="Surface: back to the title screen">
+              <svg class="ct-icon"><use href="#ct-icon-home"/></svg>
+              <span>SURFACE</span>
+            </button>
             <div class="ct-next-gate-pill">
               <span class="ct-next-label">NEXT</span>
               <span class="ct-next-chord" id="nextGateChord">—</span>
@@ -200,7 +227,7 @@
                   </div>
                   <div class="ct-gate-symbol" id="gateChordSymbol"></div>
                   <div class="ct-gate-ear-prompt" id="gateEarPrompt" role="button" tabindex="-1" title="Replay chord (Space)">
-                    <svg class="ct-icon"><use href="/assets/svg/icons.svg#icon-ear"/></svg>
+                    <svg class="ct-icon"><use href="assets/svg/icons.svg#icon-ear"/></svg>
                     <span>LISTEN &amp; MATCH HARMONY</span>
                   </div>
                   <div class="ct-gate-progress-track">
@@ -220,7 +247,7 @@
             </div>
 
             <div class="ct-emitter-mount" id="emitterMount">
-              <img class="ct-emitter-svg" src="/assets/svg/bathysphere-emitter.svg" alt="Acoustic Bathysphere Emitter" />
+              <img class="ct-emitter-svg" src="assets/svg/bathysphere-emitter.svg" alt="Acoustic Bathysphere Emitter" />
             </div>
           </div>
 
@@ -263,7 +290,7 @@
 
           <div class="ct-panel ct-reactor-panel">
             <div class="ct-panel-header">
-              <svg class="ct-icon"><use href="/assets/svg/icons.svg#icon-fever"/></svg>
+              <svg class="ct-icon"><use href="assets/svg/icons.svg#icon-fever"/></svg>
               <span>HARMONIC BLOOM</span>
             </div>
             <div class="ct-reactor-bar"><div class="ct-reactor-fill" id="bloomReactorFill"></div></div>
@@ -275,16 +302,16 @@
 
           <div class="ct-quick-controls">
             <button class="ct-icon-btn is-square" type="button" data-action="toggle-hints" title="Toggle Note Hints" aria-label="Toggle Note Hints">
-              <svg class="ct-icon"><use href="/assets/svg/icons.svg#icon-keyboard"/></svg>
+              <svg class="ct-icon"><use href="assets/svg/icons.svg#icon-keyboard"/></svg>
             </button>
             <button class="ct-icon-btn is-square" type="button" data-action="toggle-mute" title="Mute / Unmute" aria-label="Toggle Sound">
-              <svg class="ct-icon"><use href="/assets/svg/icons.svg#icon-sound"/></svg>
+              <svg class="ct-icon"><use href="assets/svg/icons.svg#icon-sound"/></svg>
             </button>
             <button class="ct-icon-btn is-square" type="button" data-open-overlay="settings" title="Settings" aria-label="Settings">
-              <svg class="ct-icon"><use href="/assets/svg/icons.svg#icon-settings"/></svg>
+              <svg class="ct-icon"><use href="assets/svg/icons.svg#icon-settings"/></svg>
             </button>
             <button class="ct-icon-btn is-square is-brass" type="button" data-open-overlay="pause" title="Pause Dive (Esc)" aria-label="Pause">
-              <svg class="ct-icon"><use href="/assets/svg/icons.svg#icon-pause"/></svg>
+              <svg class="ct-icon"><use href="assets/svg/icons.svg#icon-pause"/></svg>
             </button>
           </div>
         </aside>
@@ -297,7 +324,7 @@
         <div class="ct-modal-head">
           <h2 id="pauseModalTitle">DIVE SUSPENDED</h2>
           <button class="ct-modal-close" type="button" data-close-overlay aria-label="Resume">
-            <svg class="ct-icon"><use href="/assets/svg/icons.svg#icon-close"/></svg>
+            <svg class="ct-icon"><use href="assets/svg/icons.svg#icon-close"/></svg>
           </button>
         </div>
         <div class="ct-pause-summary">
@@ -320,7 +347,7 @@
         <div class="ct-modal-head">
           <h2 id="settingsModalTitle">INSTRUMENT &amp; SONAR SETTINGS</h2>
           <button class="ct-modal-close" type="button" data-close-overlay aria-label="Close Settings">
-            <svg class="ct-icon"><use href="/assets/svg/icons.svg#icon-close"/></svg>
+            <svg class="ct-icon"><use href="assets/svg/icons.svg#icon-close"/></svg>
           </button>
         </div>
         <div class="ct-settings-grid">
@@ -334,7 +361,7 @@
           <div class="ct-setting-row">
             <div>
               <strong>Target Note Hints</strong>
-              <p>Illuminate chord tones on the deck during descent (always on in Warmup)</p>
+              <p>Illuminate chord tones on the deck during descent (on by default in Warmup)</p>
             </div>
             <button class="ct-switch" type="button" data-setting-toggle="hints" aria-pressed="false" aria-label="Note hints"><span></span></button>
           </div>
@@ -399,9 +426,11 @@
         <div class="ct-modal-head">
           <h2 id="howtoModalTitle">BATHYSPHERE PILOT BRIEFING</h2>
           <button class="ct-modal-close" type="button" data-close-overlay aria-label="Close Briefing">
-            <svg class="ct-icon"><use href="/assets/svg/icons.svg#icon-close"/></svg>
+            <svg class="ct-icon"><use href="assets/svg/icons.svg#icon-close"/></svg>
           </button>
         </div>
+        <img class="ct-howto-demo" src="assets/howto/howto-demo.svg" width="480" height="230"
+             alt="Demo: a Cmaj7 bulkhead descends; pressing A, D, G and J plays C, E, G and B and breaches it PERFECT" />
         <div class="ct-howto-steps">
           <div class="ct-howto-card">
             <span class="ct-step-num">01</span>
@@ -411,7 +440,7 @@
           <div class="ct-howto-card">
             <span class="ct-step-num">02</span>
             <h3>PLAY THE HARMONY</h3>
-            <p>Strike the chord notes together or as a quick arpeggio on the touch piano, your QWERTY keyboard (Z–M and Q–U rows), or a MIDI controller.</p>
+            <p>Strike the chord notes together or as a quick arpeggio on the touch piano, your computer keyboard (A S D F G H J K L ; ' = white keys from C, W E T Y U O P = black keys, Z / X = octave), or a MIDI controller.</p>
           </div>
           <div class="ct-howto-card">
             <span class="ct-step-num">03</span>
@@ -435,7 +464,7 @@
             <p class="ct-summary-sub" id="summarySub"></p>
           </div>
           <div class="ct-rank-badge" id="rankBadge" aria-label="Rank">
-            <svg class="ct-rank-svg"><use id="rankUse" href="/assets/svg/rank-emblems.svg#rank-c"/></svg>
+            <svg class="ct-rank-svg"><use id="rankUse" href="assets/svg/rank-emblems.svg#rank-c"/></svg>
             <span class="ct-rank-caption" id="rankCaption">C RANK</span>
           </div>
         </div>
@@ -478,14 +507,24 @@
             <p class="ct-share-snippet" id="shareSnippet"></p>
           </div>
           <button class="ct-cta-brass" type="button" id="copyShareBtn">
-            <svg class="ct-icon"><use href="/assets/svg/icons.svg#icon-share"/></svg>
+            <svg class="ct-icon"><use href="assets/svg/icons.svg#icon-share"/></svg>
             <span>COPY SHARE CARD</span>
           </button>
         </div>
 
+        <!-- Reharm Daily post-game nudge (bridge-spec.md §2.3) -->
+        <aside class="daily-next-card" id="dailyNextCard" aria-label="Next daily puzzle" hidden>
+          <div class="daily-next-info">
+            <span class="daily-next-eyebrow">Today's Reharm Daily sheet</span>
+            <strong class="daily-next-title">Chord Trench logged. More puzzles await.</strong>
+            <a class="daily-next-practice" data-hub-link="lab" href="https://itailiors.github.io/reharm-lab/?mode=changes&amp;from=reharm-daily">Practice in Reharm Lab</a>
+          </div>
+          <a class="daily-next-cta" data-hub-link="hub" href="https://itailiors.github.io/reharm-daily/">Back to Reharm Daily →</a>
+        </aside>
+
         <div class="ct-summary-actions">
           <button class="ct-cta-primary" type="button" data-launch-gameplay="again">
-            <svg class="ct-icon"><use href="/assets/svg/icons.svg#icon-retry"/></svg>
+            <svg class="ct-icon"><use href="assets/svg/icons.svg#icon-retry"/></svg>
             <span>DIVE AGAIN</span>
           </button>
           <button class="ct-cta-ghost" type="button" data-go-screen="title">CHANGE MODE</button>

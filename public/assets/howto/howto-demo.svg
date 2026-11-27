@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 230" role="img" aria-label="Demo: a Cmaj7 bulkhead descends; pressing A, D, G and J plays C, E, G and B and breaches it PERFECT">
+  <!-- Chord Trench how-to loop (4s). Palette from design/tokens.css. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1a28"/>
+      <stop offset="1" stop-color="#03070c"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#2cf2d5" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#2cf2d5" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="1" y="1" width="478" height="228" rx="12" fill="url(#bg)" stroke="#d8a353" stroke-opacity="0.36"/>
+
+  <!-- threshold -->
+  <line x1="40" y1="128" x2="440" y2="128" stroke="#ff8c32" stroke-width="2" stroke-opacity="0.85"/>
+  <text x="440" y="122" text-anchor="end" font-family="ui-monospace, monospace" font-size="8" font-weight="700" fill="#ffb270" letter-spacing="1">BREACH THRESHOLD</text>
+
+  <!-- sonar beams from the pressed keys -->
+  <g>
+    <rect x="132" y="40" width="6" height="110" fill="url(#beam)" opacity="0">
+      <animate attributeName="opacity" dur="4s" repeatCount="indefinite" calcMode="discrete" values="0;0.8;0" keyTimes="0;0.25;0.55"/>
+    </rect>
+    <rect x="192" y="40" width="6" height="110" fill="url(#beam)" opacity="0">
+      <animate attributeName="opacity" dur="4s" repeatCount="indefinite" calcMode="discrete" values="0;0.8;0" keyTimes="0;0.3125;0.55"/>
+    </rect>
+    <rect x="252" y="40" width="6" height="110" fill="url(#beam)" opacity="0">
+      <animate attributeName="opacity" dur="4s" repeatCount="indefinite" calcMode="discrete" values="0;0.8;0" keyTimes="0;0.375;0.55"/>
+    </rect>
+    <rect x="312" y="40" width="6" height="110" fill="url(#beam)" opacity="0">
+      <animate attributeName="opacity" dur="4s" repeatCount="indefinite" calcMode="discrete" values="0;0.8;0" keyTimes="0;0.4375;0.55"/>
+    </rect>
+  </g>
+
+  <!-- descending bulkhead -->
+  <g>
+    <animateTransform attributeName="transform" type="translate" dur="4s" repeatCount="indefinite" values="0 0; 0 52; 0 52; 0 0" keyTimes="0;0.5;0.97;1"/>
+    <animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="1;1;0;0;1" keyTimes="0;0.5;0.6;0.97;1"/>
+    <rect x="170" y="18" width="140" height="46" rx="9" fill="#08131f" stroke="#2cf2d5" stroke-width="2">
+      <animate attributeName="stroke" dur="4s" repeatCount="indefinite" calcMode="discrete" values="#2cf2d5;#ffd166;#2cf2d5" keyTimes="0;0.5;0.97"/>
+    </rect>
+    <rect x="162" y="31" width="7" height="20" rx="2" fill="#d8a353"/>
+    <rect x="311" y="31" width="7" height="20" rx="2" fill="#d8a353"/>
+    <text x="240" y="50" text-anchor="middle" font-family="'Space Grotesk', system-ui, sans-serif" font-weight="700" font-size="24" fill="#eef8fc">C<tspan font-size="15" font-weight="600" fill="#98b9cb">maj7</tspan></text>
+  </g>
+
+  <!-- PERFECT stamp -->
+  <text x="240" y="100" text-anchor="middle" font-family="'Chakra Petch', system-ui, sans-serif" font-weight="700" font-size="20" letter-spacing="3" fill="#ffd166" opacity="0">PERFECT
+    <animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.5;0.53;0.75;0.82"/>
+  </text>
+
+  <!-- input readout -->
+  <text x="372" y="158" font-family="ui-monospace, monospace" font-size="9" font-weight="700" fill="#59798e" letter-spacing="1">INPUT</text>
+  <text x="372" y="172" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#2cf2d5" opacity="0">Cmaj7
+    <animate attributeName="opacity" dur="4s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.4375;0.6"/>
+  </text>
+
+  <!-- mini deck: C4–C5, keycaps in the Reharm Lab layout (A = C) -->
+  <g font-family="ui-monospace, monospace" font-size="9" font-weight="700" text-anchor="middle">
+    <rect x="114" y="146" width="252" height="76" rx="6" fill="#04090f" stroke="#ffffff" stroke-opacity="0.06"/>
+    <!-- white keys -->
+    <rect x="120" y="150" width="29" height="68" rx="3" fill="#e2edf2">
+      <animate attributeName="fill" dur="4s" repeatCount="indefinite" calcMode="discrete" values="#e2edf2;#8fffe8;#e2edf2" keyTimes="0;0.25;0.55"/>
+    </rect>
+    <rect x="150" y="150" width="29" height="68" rx="3" fill="#e2edf2"/>
+    <rect x="180" y="150" width="29" height="68" rx="3" fill="#e2edf2">
+      <animate attributeName="fill" dur="4s" repeatCount="indefinite" calcMode="discrete" values="#e2edf2;#8fffe8;#e2edf2" keyTimes="0;0.3125;0.55"/>
+    </rect>
+    <rect x="210" y="150" width="29" height="68" rx="3" fill="#e2edf2"/>
+    <rect x="240" y="150" width="29" height="68" rx="3" fill="#e2edf2">
+      <animate attributeName="fill" dur="4s" repeatCount="indefinite" calcMode="discrete" values="#e2edf2;#8fffe8;#e2edf2" keyTimes="0;0.375;0.55"/>
+    </rect>
+    <rect x="270" y="150" width="29" height="68" rx="3" fill="#e2edf2"/>
+    <rect x="300" y="150" width="29" height="68" rx="3" fill="#e2edf2">
+      <animate attributeName="fill" dur="4s" repeatCount="indefinite" calcMode="discrete" values="#e2edf2;#8fffe8;#e2edf2" keyTimes="0;0.4375;0.55"/>
+    </rect>
+    <rect x="330" y="150" width="29" height="68" rx="3" fill="#e2edf2"/>
+    <!-- black keys -->
+    <rect x="140" y="150" width="18" height="40" rx="2" fill="#1c2a38" stroke="#354c61"/>
+    <rect x="170" y="150" width="18" height="40" rx="2" fill="#1c2a38" stroke="#354c61"/>
+    <rect x="230" y="150" width="18" height="40" rx="2" fill="#1c2a38" stroke="#354c61"/>
+    <rect x="260" y="150" width="18" height="40" rx="2" fill="#1c2a38" stroke="#354c61"/>
+    <rect x="290" y="150" width="18" height="40" rx="2" fill="#1c2a38" stroke="#354c61"/>
+    <!-- note names + keycaps -->
+    <g fill="#365063">
+      <text x="134.5" y="200">C</text><text x="164.5" y="200">D</text><text x="194.5" y="200">E</text><text x="224.5" y="200">F</text>
+      <text x="254.5" y="200">G</text><text x="284.5" y="200">A</text><text x="314.5" y="200">B</text><text x="344.5" y="200">C</text>
+    </g>
+    <g fill="#163042">
+      <text x="134.5" y="213">A</text><text x="164.5" y="213">S</text><text x="194.5" y="213">D</text><text x="224.5" y="213">F</text>
+      <text x="254.5" y="213">G</text><text x="284.5" y="213">H</text><text x="314.5" y="213">J</text><text x="344.5" y="213">K</text>
+    </g>
+  </g>
+
+  <!-- left caption -->
+  <g font-family="ui-monospace, monospace" font-size="9" font-weight="700" fill="#98b9cb" letter-spacing="0.5">
+    <text x="22" y="164">READ</text>
+    <text x="22" y="178">→ PLAY</text>
+    <text x="22" y="192">→ BREACH</text>
+    <text x="22" y="212" fill="#59798e" font-size="8">Z / X: OCTAVE</text>
+  </g>
+</svg>

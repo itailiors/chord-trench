@@ -2,6 +2,7 @@
    Runtime glue for the production game (no new visual styling).
    design/tokens.css + design/preview.css own the look; this file only adapts the
    preview's lab-framed shell to a full-viewport game and to per-frame logic updates.
+   Game-owned UI added later lives in game-ui.css.
    ============================================================================ */
 
 body > .ct-shell {

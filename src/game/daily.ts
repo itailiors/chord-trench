@@ -3,20 +3,27 @@ import { type Stratum, stratumForDepth } from '../theory/chords';
 import { hashString } from './rng';
 import type { GateOutcome, Rank } from './scoring';
 
-/** Daily #1 was 2025-08-03 (UTC). */
-const EPOCH_UTC = Date.UTC(2025, 7, 3);
+/**
+ * Daily #1 is 2026-11-27. Like every Reharm Daily game, the Daily rolls over at LOCAL midnight
+ * (ReharmLab-Dailys/design/data-contract.md), so the key is the player's calendar date.
+ */
+export const DAILY_EPOCH = '2026-11-27';
+const EPOCH_UTC = Date.UTC(2026, 10, 27);
 const DAY_MS = 86_400_000;
 
 export const DAILY_GATES = 50;
 export const METERS_PER_GATE = 175;
 
-export function utcDateKey(date: Date = new Date()): string {
-  return date.toISOString().slice(0, 10);
+export function localDateKey(date: Date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
 }
 
 export function dailyNumber(dateKey: string): number {
   const [y, m, d] = dateKey.split('-').map(Number);
-  return Math.floor((Date.UTC(y, m - 1, d) - EPOCH_UTC) / DAY_MS) + 1;
+  return Math.max(1, Math.floor((Date.UTC(y, m - 1, d) - EPOCH_UTC) / DAY_MS) + 1);
 }
 
 export function dailySeed(dateKey: string): number {

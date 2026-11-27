@@ -4,12 +4,13 @@
  * TrenchVFXEngine triggers). Game rules live in GameSession; this file only translates.
  */
 import { AudioEngine } from '../audio/AudioEngine';
-import { dailyLabel, dailyNumber, dailySeed, shareCardText, utcDateKey } from '../game/daily';
+import { dailyLabel, dailyNumber, dailySeed, shareCardText, localDateKey } from '../game/daily';
+import { HUB_SHARE_URL, HUB_URL, LAB_CHANGES_URL, doneRecord, emitHubRecord, hubStats, progressRecord } from '../game/hubRecord';
 import { type Patch, Persistence, type Settings } from '../game/persistence';
 import { randomSeed } from '../game/rng';
 import { type ActiveGate, GameSession, type Mode, type RunSummary } from '../game/session';
 import { InputHub, type MidiStatus } from '../input/InputHub';
-import { MIDI_TO_CAP } from '../input/keymap';
+import { capFor } from '../input/keymap';
 import {
   type ChordTarget, STRATA, STRATUM_FLOOR, type Stratum, VOICING_BADGE, chordHtml, chordToneText, voiceInRange,
 } from '../theory/chords';
@@ -43,7 +44,7 @@ export class App {
   private overlays: Overlay[] = [];
   private session: GameSession | null = null;
   private mode: Mode = 'endless';
-  private dateKey = utcDateKey();
+  private dateKey = localDateKey();
   private practiceHints = true;
   private range = DESKTOP_RANGE;
   private keyEls = new Map<number, HTMLElement>();
@@ -68,6 +69,12 @@ export class App {
       noteOff: (m) => this.onNoteOff(m),
     });
     this.input.bindPointer(this.pianoBed);
+    this.input.setQwertyBase(this.settings.keyboardBase);
+    // Reharm Daily family links (ReharmLab-Dailys/design/bridge-spec.md §2)
+    document.querySelectorAll<HTMLAnchorElement>('[data-hub-link]').forEach((a) => {
+      a.href = a.dataset.hubLink === 'share' ? HUB_SHARE_URL : a.dataset.hubLink === 'lab' ? LAB_CHANGES_URL : HUB_URL;
+    });
+    this.input.onOctave = (b) => this.onOctave(b);
     this.input.onMidiStatus = (s) => this.renderMidiStatus(s);
     void this.input.initMidi();
 
@@ -193,7 +200,7 @@ export class App {
   // ================================================================ title
 
   private renderTitle(): void {
-    this.dateKey = utcDateKey();
+    this.dateKey = localDateKey();
     const best = this.store.endlessBest();
     this.setText($('endlessBestBadge'), best.depth > 0 ? `BEST ${thousands(best.depth)}M` : 'BEST —');
     this.setText($('dailyBadgeText'), dailyLabel(this.dateKey));
@@ -205,6 +212,7 @@ export class App {
         : 'Identical seeded chord sequence worldwide. Compare depth & share your dive card.',
     );
     this.setText($('dailyCtaText'), daily ? 'REPLAY DAILY' : 'DAILY DIVE');
+    this.setText($('dailyMiniCount'), daily ? 'CHORD TRENCH done' : 'Daily sheet');
   }
 
   // ================================================================ run lifecycle
@@ -213,11 +221,15 @@ export class App {
     this.session?.abort();
     this.closeAllOverlays();
     this.mode = mode;
-    this.dateKey = utcDateKey();
+    this.dateKey = localDateKey();
     this.practiceHints = true;
     this.flashes.clear();
     this.hintMidis = [];
     const seed = mode === 'daily' ? dailySeed(this.dateKey) : randomSeed();
+    if (mode === 'daily') {
+      const stats = hubStats(this.store.allDaily(), this.dateKey);
+      emitHubRecord(this.store.store, progressRecord(this.dateKey, dailyNumber(this.dateKey), stats));
+    }
     this.session = new GameSession({
       mode,
       seed,
@@ -234,6 +246,8 @@ export class App {
       },
     });
     this.gateEl.hidden = true;
+    // A finished callout would replay its animation when the gameplay screen is shown again.
+    $('vfxCallout').className = 'ct-vfx-callout';
     this.setStratum('twilight');
     this.vfx.setFever(false);
     $('endRunBtn').hidden = mode !== 'practice';
@@ -353,9 +367,13 @@ export class App {
     let record = false;
     if (r.mode === 'endless') record = this.store.recordEndless(r.maxDepth, r.run.score);
     if (r.mode === 'daily') {
-      this.store.recordDaily(this.dateKey, {
+      const result = {
         depth: r.maxDepth, score: r.run.score, rank: r.rank, accuracy: r.accuracy, breached: r.run.breached, completed: r.completed,
-      });
+      };
+      if (this.store.recordDaily(this.dateKey, result)) {
+        const stats = hubStats(this.store.allDaily(), this.dateKey);
+        emitHubRecord(this.store.store, doneRecord(this.dateKey, dailyNumber(this.dateKey), result, stats));
+      }
     }
     const triumphant = r.completed || record || r.maxDepth >= 7000;
     if (r.mode !== 'practice' && !triumphant) this.audio.collapse();
@@ -504,6 +522,26 @@ export class App {
     this.applySettings();
   }
 
+  private homeArmedUntil = 0;
+
+  /** Home in one tap from Warmup or a finished run; a live Endless/Daily dive needs a second tap. */
+  private onHome(): void {
+    const s = this.session;
+    const live = s && s.mode !== 'practice' && s.phase !== 'ended';
+    const now = performance.now();
+    const buttons = document.querySelectorAll<HTMLElement>('[data-action="home"]');
+    if (live && now > this.homeArmedUntil) {
+      this.homeArmedUntil = now + 2500;
+      buttons.forEach((b) => b.classList.add('is-armed'));
+      this.toast('Tap SURFACE again to end this dive');
+      window.setTimeout(() => buttons.forEach((b) => b.classList.remove('is-armed')), 2500);
+      return;
+    }
+    this.homeArmedUntil = 0;
+    buttons.forEach((b) => b.classList.remove('is-armed'));
+    this.exitToTitle();
+  }
+
   private onAction(action: string): void {
     switch (action) {
       case 'toggle-mute':
@@ -512,6 +550,9 @@ export class App {
         break;
       case 'toggle-hints':
         this.toggleHints();
+        break;
+      case 'home':
+        this.onHome();
         break;
       case 'midi-rescan':
         this.renderMidiStatus({ state: 'pending', devices: [] });
@@ -543,7 +584,7 @@ export class App {
       btn.dataset.keyState = 'idle';
       btn.tabIndex = -1;
       btn.setAttribute('aria-label', midiName(m));
-      btn.innerHTML = `<span class="ct-key-led-dot"></span><span class="ct-key-note">${midiName(m)}</span><span class="ct-key-cap">${MIDI_TO_CAP.get(m) ?? ''}</span>`;
+      btn.innerHTML = `<span class="ct-key-led-dot"></span><span class="ct-key-note">${midiName(m)}</span><span class="ct-key-cap"></span>`;
       this.keyEls.set(m, btn);
       this.keyStates.set(m, 'idle');
       return btn;
@@ -558,6 +599,26 @@ export class App {
       btn.style.width = `${(0.64 / whites.length) * 100}%`;
       this.pianoBed.appendChild(btn);
     }
+    this.renderKeycaps();
+  }
+
+  /** Keycap letters follow the computer-keyboard octave (A = base C). */
+  private renderKeycaps(): void {
+    const base = this.input.qwertyBase;
+    for (const [m, el] of this.keyEls) {
+      const cap = el.querySelector<HTMLElement>('.ct-key-cap');
+      if (!cap) continue;
+      const label = capFor(m, base);
+      cap.textContent = label;
+      cap.hidden = !label;
+    }
+  }
+
+  private onOctave(base: number): void {
+    this.settings.keyboardBase = base;
+    this.store.saveSettings(this.settings);
+    this.renderKeycaps();
+    this.toast(`Keyboard octave: A = ${midiName(base)} · Z / X to shift`);
   }
 
   private onResize(): void {
@@ -716,7 +777,7 @@ export class App {
     this.setText($('summarySub'), `Acoustic hull surfaced after breaching ${r.run.breached} harmonic bulkhead${r.run.breached === 1 ? '' : 's'}.`);
 
     const emblem = r.rank === 'HD' ? 'rank-hadal' : `rank-${r.rank.toLowerCase()}`;
-    $('rankUse').setAttribute('href', `/assets/svg/rank-emblems.svg#${emblem}`);
+    $('rankUse').setAttribute('href', `${import.meta.env.BASE_URL}assets/svg/rank-emblems.svg#${emblem}`);
     this.setText($('rankCaption'), `${r.rank === 'HD' ? 'HADAL' : r.rank} RANK`);
     $('rankBadge').setAttribute('aria-label', `Rank ${r.rank === 'HD' ? 'Hadal' : r.rank}`);
 
@@ -729,6 +790,7 @@ export class App {
 
     const share = $('sharePreview');
     share.hidden = r.mode === 'practice';
+    $('dailyNextCard').hidden = r.mode !== 'daily';
     if (r.mode === 'practice') return;
     this.setText($('shareTag'), r.mode === 'daily' ? `CHORD TRENCH · DAILY #${num}` : 'CHORD TRENCH · ENDLESS');
     this.setText($('shareDepth'), `${thousands(r.maxDepth)}M · RANK ${r.rank}`);

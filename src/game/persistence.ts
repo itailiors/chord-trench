@@ -13,9 +13,12 @@ export interface Settings {
   volume: number;
   muted: boolean;
   reducedMotion: boolean;
+  /** Computer-keyboard octave: MIDI note under A (Reharm Lab layout). */
+  keyboardBase: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
+  keyboardBase: 60,
   keycaps: true,
   hints: false,
   earOnly: false,
@@ -60,7 +63,7 @@ function defaultStore(): KV | null {
 }
 
 export class Persistence {
-  constructor(private readonly store: KV | null = defaultStore()) {}
+  constructor(readonly store: KV | null = defaultStore()) {}
 
   private read<T>(key: string): T | null {
     try {
@@ -97,6 +100,11 @@ export class Persistence {
     const record = depth > best.depth || score > best.score;
     if (record) this.write(KEY.endless, { depth: Math.max(depth, best.depth), score: Math.max(score, best.score) });
     return record;
+  }
+
+  /** Every logged Daily, by local date key. */
+  allDaily(): Record<string, DailyResult> {
+    return this.read<Record<string, DailyResult>>(KEY.daily) ?? {};
   }
 
   daily(dateKey: string): DailyResult | null {
