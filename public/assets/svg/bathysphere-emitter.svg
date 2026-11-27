@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" fill="none" role="img" aria-label="Bathysphere Acoustic Emitter">
+  <defs>
+    <linearGradient id="hullMetal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2B495F"/>
+      <stop offset="50%" stop-color="#132535"/>
+      <stop offset="100%" stop-color="#071019"/>
+    </linearGradient>
+    <linearGradient id="brassBezel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6D593"/>
+      <stop offset="50%" stop-color="#D8A353"/>
+      <stop offset="100%" stop-color="#7B5521"/>
+    </linearGradient>
+    <radialGradient id="corePulse" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="35%" stop-color="#6DFFE8"/>
+      <stop offset="75%" stop-color="#2CF2D5"/>
+      <stop offset="100%" stop-color="#0B6D73" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Upward Emitter Rings -->
+  <g class="emitter-rings">
+    <path d="M74 36 C92 20, 148 20, 166 36" stroke="#2CF2D5" stroke-opacity="0.32" stroke-width="2" stroke-linecap="round"/>
+    <path d="M56 26 C84 4, 156 4, 184 26" stroke="#2CF2D5" stroke-opacity="0.16" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Twin Acoustic Tuning Fins -->
+  <g class="emitter-fins">
+    <path d="M36 96 L56 62 L76 62 L66 96 Z" fill="url(#hullMetal)" stroke="#49748F" stroke-width="1.5"/>
+    <path d="M204 96 L184 62 L164 62 L174 96 Z" fill="url(#hullMetal)" stroke="#49748F" stroke-width="1.5"/>
+    <line x1="48" y1="86" x2="64" y2="86" stroke="#2CF2D5" stroke-width="2" stroke-linecap="round"/>
+    <line x1="176" y1="86" x2="192" y2="86" stroke="#2CF2D5" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Main Bathysphere Upper Dome -->
+  <path d="M62 104 C62 64, 86 42, 120 42 C154 42, 178 64, 178 104 Z" fill="url(#hullMetal)" stroke="url(#brassBezel)" stroke-width="2.5"/>
+  <path d="M78 104 C78 75, 96 58, 120 58 C144 58, 162 75, 162 104" stroke="#39617B" stroke-width="1.5"/>
+
+  <!-- Riveted Brass Collar -->
+  <rect x="48" y="96" width="144" height="16" rx="4" fill="#0B1926" stroke="url(#brassBezel)" stroke-width="2"/>
+  <circle cx="60" cy="104" r="2" fill="#F6D593"/>
+  <circle cx="80" cy="104" r="2" fill="#F6D593"/>
+  <circle cx="160" cy="104" r="2" fill="#F6D593"/>
+  <circle cx="180" cy="104" r="2" fill="#F6D593"/>
+
+  <!-- Glowing Harmonic Core Lens -->
+  <g class="emitter-core">
+    <circle cx="120" cy="70" r="24" fill="url(#corePulse)"/>
+    <circle cx="120" cy="70" r="14" fill="#071824" stroke="url(#brassBezel)" stroke-width="2.5"/>
+    <circle cx="120" cy="70" r="8" fill="#5FFFE0"/>
+    <circle cx="117" cy="67" r="2.5" fill="#FFFFFF" fill-opacity="0.9"/>
+  </g>
+</svg>

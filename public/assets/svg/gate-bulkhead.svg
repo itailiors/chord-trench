@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 120" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="gateFrame" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8A6024"/>
+      <stop offset="12%" stop-color="#D8A353"/>
+      <stop offset="50%" stop-color="#2CF2D5"/>
+      <stop offset="88%" stop-color="#D8A353"/>
+      <stop offset="100%" stop-color="#8A6024"/>
+    </linearGradient>
+    <linearGradient id="gateFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0E2C3E" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#071522" stop-opacity="0.96"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Left & Right Crystalline Beam Clamps -->
+  <path d="M4 16 L24 4 H576 L596 16 V104 L576 116 H24 L4 104 Z" fill="url(#gateFill)" stroke="url(#gateFrame)" stroke-width="2.5"/>
+  <path d="M14 22 L28 12 H572 L586 22 V98 L572 108 H28 L14 98 Z" stroke="#2CF2D5" stroke-opacity="0.28" stroke-width="1"/>
+
+  <!-- Left Clamp Anchor -->
+  <rect x="10" y="34" width="12" height="52" rx="2" fill="#132A3C" stroke="#D8A353" stroke-width="1.5"/>
+  <circle cx="16" cy="46" r="2.5" fill="#2CF2D5"/>
+  <circle cx="16" cy="74" r="2.5" fill="#2CF2D5"/>
+
+  <!-- Right Clamp Anchor -->
+  <rect x="578" y="34" width="12" height="52" rx="2" fill="#132A3C" stroke="#D8A353" stroke-width="1.5"/>
+  <circle cx="584" cy="46" r="2.5" fill="#2CF2D5"/>
+  <circle cx="584" cy="74" r="2.5" fill="#2CF2D5"/>
+</svg>

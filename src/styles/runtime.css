@@ -1,0 +1,44 @@
+/* ============================================================================
+   Runtime glue for the production game (no new visual styling).
+   design/tokens.css + design/preview.css own the look; this file only adapts the
+   preview's lab-framed shell to a full-viewport game and to per-frame logic updates.
+   ============================================================================ */
+
+body > .ct-shell {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* Components set their own display; [hidden] must still win (mode-specific buttons, share card). */
+.ct-shell [hidden] {
+  display: none !important;
+}
+
+/* --gate-y is written every frame by the game loop; the preview's 220ms `top`
+   tween would make the bulkhead lag behind the real threshold timing. */
+.ct-gate {
+  transition: transform var(--ct-dur-hit) var(--ct-ease-shatter), opacity var(--ct-dur-hit) ease;
+}
+
+.ct-gate-progress-fill {
+  transition: background 180ms ease;
+}
+
+/* The game's Settings modal has more rows than the preview; keep it reachable on short phones. */
+.ct-modal {
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+/* Glissando-safe multi-touch: the game handles all pointer gestures on the deck. */
+.ct-piano-bed {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+/* Ear-Only replay affordance (the gate lane itself stays click-through). */
+.ct-gate-ear-prompt {
+  pointer-events: auto;
+  cursor: pointer;
+}

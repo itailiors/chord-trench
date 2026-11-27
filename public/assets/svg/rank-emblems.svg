@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <defs>
+    <linearGradient id="crestBrass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6D593"/>
+      <stop offset="50%" stop-color="#D8A353"/>
+      <stop offset="100%" stop-color="#7B5521"/>
+    </linearGradient>
+    <linearGradient id="crestHadal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5FFFE0"/>
+      <stop offset="50%" stop-color="#FFD166"/>
+      <stop offset="100%" stop-color="#FF7B47"/>
+    </linearGradient>
+  </defs>
+
+  <!-- HADAL RANK (Apex) -->
+  <symbol id="rank-hadal" viewBox="0 0 120 120">
+    <polygon points="60,4 106,30 106,90 60,116 14,90 14,30" fill="#091522" stroke="url(#crestHadal)" stroke-width="4"/>
+    <polygon points="60,14 96,35 96,85 60,106 24,85 24,35" fill="#0E2233" stroke="#D8A353" stroke-width="1.5"/>
+    <path d="M40 34 L60 18 L80 34" stroke="#FFD166" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="60" cy="60" r="24" fill="#07121C" stroke="url(#crestHadal)" stroke-width="2.5"/>
+    <text x="60" y="69" text-anchor="middle" font-family="'Chakra Petch', sans-serif" font-size="24" font-weight="700" fill="#FFD166">HD</text>
+  </symbol>
+
+  <!-- S RANK -->
+  <symbol id="rank-s" viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="52" fill="#081623" stroke="url(#crestBrass)" stroke-width="4"/>
+    <circle cx="60" cy="60" r="42" stroke="#2CF2D5" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="60" y="74" text-anchor="middle" font-family="'Chakra Petch', sans-serif" font-size="42" font-weight="700" fill="#5FFFE0">S</text>
+  </symbol>
+
+  <!-- A RANK -->
+  <symbol id="rank-a" viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="50" fill="#081623" stroke="url(#crestBrass)" stroke-width="3.5"/>
+    <circle cx="60" cy="60" r="40" stroke="#5CC8FF" stroke-opacity="0.55" stroke-width="1.5"/>
+    <text x="60" y="74" text-anchor="middle" font-family="'Chakra Petch', sans-serif" font-size="40" font-weight="700" fill="#EEF8FC">A</text>
+  </symbol>
+
+  <!-- B RANK -->
+  <symbol id="rank-b" viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="48" fill="#081623" stroke="#6E8FA4" stroke-width="3"/>
+    <text x="60" y="73" text-anchor="middle" font-family="'Chakra Petch', sans-serif" font-size="38" font-weight="700" fill="#98B9CB">B</text>
+  </symbol>
+
+  <!-- C RANK -->
+  <symbol id="rank-c" viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="48" fill="#081623" stroke="#4D6678" stroke-width="3"/>
+    <text x="60" y="73" text-anchor="middle" font-family="'Chakra Petch', sans-serif" font-size="38" font-weight="700" fill="#6F8C9E">C</text>
+  </symbol>
+</svg>

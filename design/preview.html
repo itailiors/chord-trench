@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chord Trench — Hadal Resonance Visual &amp; Motion Lab</title>
+  <link rel="icon" type="image/svg+xml" href="../public/assets/svg/favicon.svg" />
+  <link rel="stylesheet" href="./tokens.css" />
+  <link rel="stylesheet" href="./preview.css" />
+</head>
+<body>
+  <!-- =========================================================================
+       DIRECTOR'S LAB TOOLBAR (Preview Only — Not Part of Production Game HUD)
+       ========================================================================= -->
+  <header class="lab-toolbar" id="labToolbar">
+    <div class="lab-toolbar-row">
+      <div class="lab-brand">
+        <span class="lab-dot"></span>
+        <span>HADAL RESONANCE · VISUAL LAB</span>
+      </div>
+
+      <div class="lab-group" role="group" aria-label="Screen Switcher">
+        <span class="lab-label">Screen</span>
+        <button class="lab-btn is-active" data-set-screen="title">Title</button>
+        <button class="lab-btn" data-set-screen="gameplay">Gameplay</button>
+        <button class="lab-btn" data-set-screen="pause">Pause</button>
+        <button class="lab-btn" data-set-screen="settings">Settings</button>
+        <button class="lab-btn" data-set-screen="howto">How to Play</button>
+        <button class="lab-btn" data-set-screen="summary">Summary</button>
+      </div>
+
+      <div class="lab-group" role="group" aria-label="Viewport Mode">
+        <span class="lab-label">View</span>
+        <button class="lab-btn is-active" data-set-viewport="desktop">16:9</button>
+        <button class="lab-btn" data-set-viewport="full">Full</button>
+        <button class="lab-btn" data-set-viewport="mobile">Mobile</button>
+      </div>
+
+      <div class="lab-group" role="group" aria-label="Ocean Stratum">
+        <span class="lab-label">Stratum</span>
+        <button class="lab-btn is-active" data-set-stratum="twilight">Twilight</button>
+        <button class="lab-btn" data-set-stratum="midnight">Midnight</button>
+        <button class="lab-btn" data-set-stratum="abyssal">Abyssal</button>
+        <button class="lab-btn" data-set-stratum="hadal">Hadal</button>
+      </div>
+
+      <button class="lab-btn lab-collapse-btn" id="labCollapseBtn" title="Hide Toolbar">Hide Lab</button>
+    </div>
+
+    <div class="lab-toolbar-row lab-vfx-row">
+      <div class="lab-group" role="group" aria-label="Mock Gate Preview">
+        <span class="lab-label">Gate</span>
+        <button class="lab-btn is-active" data-set-gate="0">Cmaj7</button>
+        <button class="lab-btn" data-set-gate="1">F♯m7♭5</button>
+        <button class="lab-btn" data-set-gate="2">G7♯9</button>
+        <button class="lab-btn" data-set-gate="3">E♭maj9</button>
+        <button class="lab-btn" data-toggle-ear>Ear-Only</button>
+        <button class="lab-btn is-active" data-toggle-hints>Hints</button>
+        <button class="lab-btn is-active" data-toggle-keycaps>Keycaps</button>
+      </div>
+
+      <div class="lab-group lab-vfx-triggers" role="group" aria-label="Juice and VFX Triggers">
+        <span class="lab-label">VFX Lab</span>
+        <button class="lab-btn lab-btn-vfx" data-vfx-trigger="hit">Breach Hit</button>
+        <button class="lab-btn lab-btn-vfx lab-btn-gold" data-vfx-trigger="perfect">Perfect</button>
+        <button class="lab-btn lab-btn-vfx" data-vfx-trigger="combo">Combo ×8</button>
+        <button class="lab-btn lab-btn-vfx lab-btn-prism" data-vfx-trigger="fever">Harmonic Bloom</button>
+        <button class="lab-btn lab-btn-vfx lab-btn-danger" data-vfx-trigger="miss">Dissonant Miss</button>
+        <button class="lab-btn lab-btn-vfx lab-btn-danger" data-vfx-trigger="danger">Low Hull</button>
+        <button class="lab-btn lab-btn-vfx" data-vfx-trigger="descent">Descent Burst</button>
+        <button class="lab-btn lab-btn-vfx lab-btn-gold" data-vfx-trigger="victory">Victory Burst</button>
+      </div>
+    </div>
+  </header>
+
+  <button class="lab-restore-pill" id="labRestoreBtn" hidden>Show Visual Lab</button>
+
+  <!-- =========================================================================
+       STAGE FRAME (Switches cleanly between Desktop 16:9, Full, and Mobile)
+       ========================================================================= -->
+  <main class="stage-wrapper" id="stageWrapper" data-viewport="desktop">
+    <div class="ct-shell"
+         id="ctShell"
+         data-screen="title"
+         data-stratum="twilight"
+         data-vfx="idle"
+         data-assist="hints"
+         data-keycaps="on">
+
+      <!-- Layer 0: Stratum Backdrop Art Plates -->
+      <div class="ct-backdrop-layer" aria-hidden="true">
+        <div class="ct-backdrop-img ct-backdrop-title"></div>
+        <div class="ct-backdrop-img ct-backdrop-twilight"></div>
+        <div class="ct-backdrop-img ct-backdrop-hadal"></div>
+        <div class="ct-stratum-fog"></div>
+        <div class="ct-caustic-overlay"></div>
+      </div>
+
+      <!-- Layer 10: Atmospheric & VFX Canvas -->
+      <canvas id="ctVfxCanvas" class="ct-vfx-canvas" aria-hidden="true"></canvas>
+
+      <!-- Layer 60: Screen-Edge Vignettes (Fever / Damage / Danger) -->
+      <div class="ct-edge-vignette" aria-hidden="true"></div>
+
+      <!-- =====================================================================
+           SCREEN 1: TITLE / LANDING SCREEN
+           ===================================================================== -->
+      <section class="ct-screen ct-screen-title" id="screenTitle" aria-label="Title Screen">
+        <div class="ct-title-topbar">
+          <div class="ct-status-pills">
+            <span class="ct-status-pill is-ready">
+              <svg class="ct-icon"><use href="../public/assets/svg/icons.svg#icon-midi"/></svg>
+              <span>MIDI: READY</span>
+            </span>
+            <button class="ct-status-pill is-ready" type="button" data-mock-toggle="audio">
+              <svg class="ct-icon"><use href="../public/assets/svg/icons.svg#icon-sound"/></svg>
+              <span>AUDIO: ON</span>
+            </button>
+          </div>
+          <div class="ct-title-utils">
+            <button class="ct-icon-btn" type="button" data-open-overlay="howto" aria-label="How to Play">
+              <svg class="ct-icon"><use href="../public/assets/svg/icons.svg#icon-help"/></svg>
+              <span class="ct-btn-label">HOW TO PLAY</span>
+            </button>
+            <button class="ct-icon-btn" type="button" data-open-overlay="settings" aria-label="Settings">
+              <svg class="ct-icon"><use href="../public/assets/svg/icons.svg#icon-settings"/></svg>
+              <span class="ct-btn-label">SETTINGS</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="ct-title-hero">
+          <img class="ct-wordmark" src="../public/assets/svg/logo-wordmark.svg" alt="Chord Trench" />
+          <p class="ct-tagline">DESCEND THE ABYSS · BREACH THE HARMONIC BULKHEADS</p>
+        </div>
+
+        <div class="ct-mode-grid">
+          <!-- Mode 1: Endless Descent -->
+          <article class="ct-mode-card ct-mode-primary">
+            <div class="ct-mode-head">
+              <span class="ct-mode-icon">
+                <svg class="ct-icon"><use href="../public/assets/svg/icons.svg#icon-endless"/></svg>
+              </span>
+              <span class="ct-mode-badge">BEST 6,420M</span>
+            </div>
+            <h2 class="ct-mode-title">ENDLESS DESCENT</h2>
+            <p class="ct-mode-desc">Plunge through shifting ocean strata as triads escalate into extended jazz voicings.</p>
+            <button class="ct-cta-primary" type="button" data-launch-gameplay="endless">
+              <svg class="ct-icon"><use href="../public/assets/svg/icons.svg#icon-play"/></svg>
+              <span>DIVE NOW</span>
+            </button>
+          </article>
+
+          <!-- Mode 2: Daily Trench -->
+          <article class="ct-mode-card ct-mode-daily">
+            <div class="ct-mode-head">
+              <span class="ct-mode-icon is-brass">
+                <svg class="ct-icon"><use href="../public/assets/svg/icons.svg#icon-daily"/></svg>
+              </span>
+              <span class="ct-mode-badge is-live">
+                <span class="ct-live-dot"></span>
+                NOV 27 · #482
+              </span>
+            </div>
+            <h2 class="ct-mode-title">DAILY TRENCH</h2>
+            <p class="ct-mode-desc">Identical seeded chord sequence worldwide. Compare depth &amp; share your dive card.</p>
+            <button class="ct-cta-brass" type="button" data-launch-gameplay="daily">
+              <svg class="ct-icon"><use href="../public/assets/svg/icons.svg#icon-depth"/></svg>
+              <span>DAILY DIVE</span>
+            </button>
+          </article>
+
+          <!-- Mode 3: Practice / Warmup -->
+          <article class="ct-mode-card">
+            <div class="ct-mode-head">
+              <span class="ct-mode-icon">
+                <svg class="ct-icon"><use href="../public/assets/svg/icons.svg#icon-practice"/></svg>
+              </span>
+              <span class="ct-mode-badge">NO DAMAGE</span>
+            </div>
+            <h2 class="ct-mode-title">WARMUP LAB</h2>
+            <p class="ct-mode-desc">Zero hull pressure with live note indicators to master tricky voicings and inversions.</p>
+            <button class="ct-cta-ghost" type="button" data-launch-gameplay="practice">
+              <span>WARM UP</span>
+            </button>
+          </article>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SCREEN 2: CORE GAMEPLAY HUD & 2.5D CHASM PLAYFIELD
+           ===================================================================== -->
+      <section class="ct-screen ct-screen-gameplay" id="screenGameplay" aria-label="Gameplay HUD">
+
+        <!-- Mobile Top Instrument Strip (Visible <= 767px or Mobile preview) -->
+        <div class="ct-mobile-hud">
+          <div class="ct-mobile-stat">
+            <span class="ct-telemetry-value" id="mobileDepthValue">4,280m</span>
+            <span class="ct-stratum-chip" id="mobileStratumBadge">TWILIGHT</span>
+          </div>
+          <div class="ct-hull-tubes is-compact" id="mobileHullTubes" aria-label="Hull Integrity">
+            <span class="ct-hull-tube" data-state="intact"><span class="ct-tube-plasma"></span></span>
+            <span class="ct-hull-tube" data-state="intact"><span class="ct-tube-plasma"></span></span>
+            <span class="ct-hull-tube" data-state="intact"><span class="ct-tube-plasma"></span></span>
+            <span class="ct-hull-tube" data-state="cracked"><span class="ct-tube-plasma"></span></span>
+          </div>
+          <div class="ct-mobile-actions">
+            <span class="ct-combo-pill" id="mobileComboValue">×4</span>
+            <button class="ct-icon-btn is-square" type="button" data-open-overlay="pause" aria-label="Pause">
+              <svg class="ct-icon"><use href="../public/assets/svg/icons.svg#icon-pause"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="ct-cockpit-grid">
+          <!-- LEFT RAIL: Depth Altimeter, Stratum & Hull Integrity -->
+          <aside class="ct-rail ct-rail-left" aria-label="Vessel Telemetry">
+            <div class="ct-panel ct-depth-panel">
+              <div class="ct-panel-header">
+                <svg class="ct-icon"><use href="../public/assets/svg/icons.svg#icon-depth"/></svg>
+                <span>DEPTH ALTIMETER</span>
+              </div>
+              <div class="ct-depth-readout">
+                <span class="ct-depth-num" id="hudDepthValue">0,640</span>
+                <span class="ct-depth-unit">M</span>
+              </div>
+              <div class="ct-altimeter-ladder" id="altimeterLadder" aria-hidden="true">
+                <div class="ct-tick"><span>400m</span><i></i></div>
+                <div class="ct-tick"><span>500m</span><i></i></div>
+                <div class="ct-tick is-major"><span>640m</span><i></i></div>
+                <div class="ct-tick"><span>800m</span><i></i></div>
+                <div class="ct-tick"><span>1,000m</span><i></i></div>
+              </div>
+              <div class="ct-stratum-box">
+                <span class="ct-micro-label">CURRENT STRATUM</span>
+                <span class="ct-stratum-chip" id="hudStratumLabel">TWILIGHT ZONE</span>
+              </div>
+            </div>
+
+            <div class="ct-panel ct-hull-panel">
+              <div class="ct-panel-header">
+                <svg class="ct-icon"><use href="../public/assets/svg/icons.svg#icon-hull"/></svg>
+                <span>HULL PRESSURE</span>
+                <span class="ct-hull-count" id="hudHullCount">3/4</span>
+              </div>
+              <div class="ct-hull-tubes" id="desktopHullTubes">
+                <div class="ct-hull-tube" data-state="intact"><span class="ct-tube-plasma"></span></div>
+                <div class="ct-hull-tube" data-state="intact"><span class="ct-tube-plasma"></span></div>
+                <div class="ct-hull-tube" data-state="intact"><span class="ct-tube-plasma"></span></div>
+                <div class="ct-hull-tube" data-state="cracked"><span class="ct-tube-plasma"></span></div>
+              </div>
+              <div class="ct-hull-status-text" id="hudHullStatus">PRESSURE NOMINAL</div>
+            </div>
+          </aside>
+
+          <!-- CENTER COLUMN: 2.5D Vertical Chasm + Emitter + Oscilloscope + Piano -->
+          <div class="ct-center-stage">
+            <div class="ct-chasm" id="ctChasm">
+              <!-- Next Gate Preview Peek -->
+              <div class="ct-next-gate-pill">
+                <span class="ct-next-label">NEXT</span>
+                <span class="ct-next-chord" id="nextGateChord">F<span class="ct-acc">♯</span><span class="ct-ext">m7♭5</span></span>
+              </div>
+
+              <!-- Descending Harmonic Gate Bulkhead -->
+              <div class="ct-gate-lane">
+                <div class="ct-gate" id="activeGate" data-gate-state="normal">
+                  <div class="ct-gate-clamps" aria-hidden="true">
+                    <span class="ct-clamp-left"></span>
+                    <span class="ct-clamp-right"></span>
+                  </div>
+                  <div class="ct-gate-body">
+                    <div class="ct-gate-meta">
+                      <span class="ct-gate-voicing" id="gateVoicingBadge">ROOT POSITION</span>
+                      <span class="ct-gate-notes-hint" id="gateNotesHint">C · E · G · B</span>
+                    </div>
+                    <div class="ct-gate-symbol" id="gateChordSymbol">
+                      C<span class="ct-ext">maj7</span>
+                    </div>
+                    <div class="ct-gate-ear-prompt" aria-hidden="true">
+                      <svg class="ct-icon"><use href="../public/assets/svg/icons.svg#icon-ear"/></svg>
+                      <span>LISTEN &amp; MATCH HARMONY</span>
+                    </div>
+                    <div class="ct-gate-progress-track">
+                      <div class="ct-gate-progress-fill" id="gateProgressFill"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Floating VFX Stamp / Score Popup -->
+              <div class="ct-vfx-callout" id="vfxCallout" aria-hidden="true">
+                <span class="ct-callout-tag" id="vfxCalloutTag">PERFECT</span>
+                <span class="ct-callout-points" id="vfxCalloutPoints">+350</span>
+              </div>
+
+              <!-- Threshold Danger Laser Line -->
+              <div class="ct-threshold-line" aria-hidden="true">
+                <span class="ct-threshold-tag">BREACH THRESHOLD</span>
+              </div>
+
+              <!-- Bathysphere Acoustic Emitter -->
+              <div class="ct-emitter-mount" id="emitterMount">
+                <img class="ct-emitter-svg" src="../public/assets/svg/bathysphere-emitter.svg" alt="Acoustic Bathysphere Emitter" />
+              </div>
+            </div>
+
+            <!-- Tactile Synth-Piano Console -->
+            <div class="ct-console-deck">
+              <div class="ct-console-bridge">
+                <div class="ct-osc-wrap">
+                  <canvas id="ctOscCanvas" class="ct-osc-canvas" width="420" height="34" aria-hidden="true"></canvas>
+                </div>
+                <div class="ct-detected-pill" id="detectedPill">
+                  <span class="ct-detected-label">INPUT</span>
+                  <span class="ct-detected-notes" id="detectedNotesText">C4 · E4 · G4 · B4</span>
+                </div>
+              </div>
+
+              <div class="ct-piano-chassis">
+                <div class="ct-piano-bed" id="pianoBed" role="group" aria-label="Acoustic Synthesizer Keyboard">
+                  <!-- Keys populated cleanly by preview.js for exact adaptive desktop/mobile geometry -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT RAIL: Score, Combo, Harmonic Bloom Reactor & Controls -->
+          <aside class="ct-rail ct-rail-right" aria-label="Score and Controls">
+            <div class="ct-panel ct-score-panel">
+              <div class="ct-panel-header">
+                <span>RESONANCE SCORE</span>
+              </div>
+              <div class="ct-score-value" id="hudScoreValue">024,850</div>
+              <div class="ct-best-row">
+                <span class="ct-micro-label">RUN BEST</span>
+                <span class="ct-mono-sm">6,420M</span>
+              </div>
+            </div>
+
+            <div class="ct-panel ct-combo-panel">
+              <div class="ct-combo-ring" id="comboDial">
+                <span class="ct-combo-mult" id="hudComboMult">×4</span>
+                <span class="ct-combo-label">COMBO</span>
+              </div>
+              <div class="ct-streak-meta">
+                <span class="ct-micro-label">STREAK</span>
+                <span class="ct-mono-sm" id="hudStreakValue">14 GATES</span>
+              </div>
+            </div>
+
+            <div class="ct-panel ct-reactor-panel">
+              <div class="ct-panel-header">
+                <svg class="ct-icon"><use href="../public/assets/svg/icons.svg#icon-fever"/></svg>
+                <span>HARMONIC BLOOM</span>
+              </div>
+              <div class="ct-reactor-bar">
+                <div class="ct-reactor-fill" id="bloomReactorFill"></div>
+              </div>
+              <div class="ct-reactor-foot">
+                <span class="ct-micro-label" id="bloomStatusLabel">CHARGING</span>
+                <span class="ct-mono-sm" id="bloomPercentValue">68%</span>
+              </div>
+            </div>
+
+            <div class="ct-quick-controls">
+              <button class="ct-icon-btn is-square" type="button" data-toggle-hints-hud title="Toggle Note Hints" aria-label="Toggle Note Hints">
+                <svg class="ct-icon"><use href="../public/assets/svg/icons.svg#icon-keyboard"/></svg>
+              </button>
+              <button class="ct-icon-btn is-square" type="button" data-mock-toggle="audio" title="Mute / Unmute" aria-label="Toggle Sound">
+                <svg class="ct-icon"><use href="../public/assets/svg/icons.svg#icon-sound"/></svg>
+              </button>
+              <button class="ct-icon-btn is-square" type="button" data-open-overlay="settings" title="Settings" aria-label="Settings">
+                <svg class="ct-icon"><use href="../public/assets/svg/icons.svg#icon-settings"/></svg>
+              </button>
+              <button class="ct-icon-btn is-square is-brass" type="button" data-open-overlay="pause" title="Pause Dive" aria-label="Pause">
+                <svg class="ct-icon"><use href="../public/assets/svg/icons.svg#icon-pause"/></svg>
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SCREEN 3: OVERLAYS (PAUSE / SETTINGS / HOW-TO-PLAY)
+           ===================================================================== -->
+      <div class="ct-modal-backdrop" id="modalPause" data-modal="pause" hidden>
+        <div class="ct-modal" role="dialog" aria-modal="true" aria-labelledby="pauseModalTitle">
+          <div class="ct-modal-head">
+            <h2 id="pauseModalTitle">DIVE SUSPENDED</h2>
+            <button class="ct-modal-close" type="button" data-close-overlay aria-label="Resume">
+              <svg class="ct-icon"><use href="../public/assets/svg/icons.svg#icon-close"/></svg>
+            </button>
+          </div>
+          <div class="ct-pause-summary">
+            <div><span class="ct-micro-label">DEPTH</span><strong id="pauseDepthStat">640M</strong></div>
+            <div><span class="ct-micro-label">SCORE</span><strong id="pauseScoreStat">024,850</strong></div>
+            <div><span class="ct-micro-label">STRATUM</span><strong id="pauseStratumStat">TWILIGHT</strong></div>
+          </div>
+          <div class="ct-modal-actions">
+            <button class="ct-cta-primary" type="button" data-close-overlay>RESUME DIVE</button>
+            <button class="ct-cta-ghost" type="button" data-open-overlay="settings">SETTINGS</button>
+            <button class="ct-cta-ghost" type="button" data-launch-gameplay="restart">RESTART RUN</button>
+            <button class="ct-cta-ghost is-danger" type="button" data-go-screen="title">EXIT TO SURFACE</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ct-modal-backdrop" id="modalSettings" data-modal="settings" hidden>
+        <div class="ct-modal ct-modal-wide" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+          <div class="ct-modal-head">
+            <h2 id="settingsModalTitle">INSTRUMENT &amp; SONAR SETTINGS</h2>
+            <button class="ct-modal-close" type="button" data-close-overlay aria-label="Close Settings">
+              <svg class="ct-icon"><use href="../public/assets/svg/icons.svg#icon-close"/></svg>
+            </button>
+          </div>
+          <div class="ct-settings-grid">
+            <div class="ct-setting-row">
+              <div>
+                <strong>QWERTY &amp; MIDI Keycaps</strong>
+                <p>Show keyboard shortcut labels on piano keys</p>
+              </div>
+              <button class="ct-switch is-on" type="button" data-setting-toggle="keycaps" aria-pressed="true"><span></span></button>
+            </div>
+            <div class="ct-setting-row">
+              <div>
+                <strong>Target Note Hints</strong>
+                <p>Illuminate chord tones on the deck during descent</p>
+              </div>
+              <button class="ct-switch is-on" type="button" data-setting-toggle="hints" aria-pressed="true"><span></span></button>
+            </div>
+            <div class="ct-setting-row">
+              <div>
+                <strong>Ear-Only Blind Mode</strong>
+                <p>Hide chord symbols on bulkheads for pure ear training</p>
+              </div>
+              <button class="ct-switch" type="button" data-setting-toggle="ear" aria-pressed="false"><span></span></button>
+            </div>
+            <div class="ct-setting-row">
+              <div>
+                <strong>Synth Voice Patch</strong>
+                <p>Harmonic resonance timbre</p>
+              </div>
+              <div class="ct-segmented" role="group">
+                <button class="is-active" type="button" data-seg>Rhodes</button>
+                <button type="button" data-seg>Sonar Bell</button>
+                <button type="button" data-seg>Sub Pad</button>
+              </div>
+            </div>
+            <div class="ct-setting-row">
+              <div>
+                <strong>Master Output Level</strong>
+                <p>Web Audio synthesizer gain</p>
+              </div>
+              <input class="ct-slider" type="range" min="0" max="100" value="82" aria-label="Master Volume" />
+            </div>
+            <div class="ct-setting-row">
+              <div>
+                <strong>MIDI Controller</strong>
+                <p class="ct-midi-device">USB MIDI Device · Ready (Ch. 1–16)</p>
+              </div>
+              <button class="ct-cta-ghost is-sm" type="button" data-mock-rescan>RESCAN</button>
+            </div>
+          </div>
+          <div class="ct-modal-foot">
+            <button class="ct-cta-primary" type="button" data-close-overlay>APPLY &amp; CLOSE</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ct-modal-backdrop" id="modalHowto" data-modal="howto" hidden>
+        <div class="ct-modal ct-modal-wide" role="dialog" aria-modal="true" aria-labelledby="howtoModalTitle">
+          <div class="ct-modal-head">
+            <h2 id="howtoModalTitle">BATHYSPHERE PILOT BRIEFING</h2>
+            <button class="ct-modal-close" type="button" data-close-overlay aria-label="Close Briefing">
+              <svg class="ct-icon"><use href="../public/assets/svg/icons.svg#icon-close"/></svg>
+            </button>
+          </div>
+          <div class="ct-howto-steps">
+            <div class="ct-howto-card">
+              <span class="ct-step-num">01</span>
+              <h3>READ THE BULKHEAD</h3>
+              <p>Crystalline chord gates descend down the trench. Watch the root, accidental (♯/♭), and extension before it crosses the breach threshold.</p>
+            </div>
+            <div class="ct-howto-card">
+              <span class="ct-step-num">02</span>
+              <h3>PLAY THE HARMONY</h3>
+              <p>Strike the chord notes simultaneously on the tactile piano console, your QWERTY keyboard, or a connected MIDI controller.</p>
+            </div>
+            <div class="ct-howto-card">
+              <span class="ct-step-num">03</span>
+              <h3>IGNITE HARMONIC BLOOM</h3>
+              <p>Chain clean breaches to boost your multiplier and trigger Fever overdrive as you dive past 7,000m into the Hadal Floor.</p>
+            </div>
+          </div>
+          <div class="ct-modal-foot">
+            <button class="ct-cta-primary" type="button" data-launch-gameplay="endless">START FIRST DIVE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           SCREEN 4: END-OF-RUN SUMMARY & DAILY SHARE CARD
+           ===================================================================== -->
+      <section class="ct-screen ct-screen-summary" id="screenSummary" aria-label="Dive Summary">
+        <div class="ct-summary-card">
+          <div class="ct-summary-head">
+            <div class="ct-summary-title-wrap">
+              <span class="ct-summary-kicker">DAILY TRENCH #482 · RUN COMPLETE</span>
+              <h1 class="ct-summary-heading">HADAL FLOOR REACHED</h1>
+              <p class="ct-summary-sub">Acoustic hull surfaced after breaching 42 harmonic bulkheads.</p>
+            </div>
+            <div class="ct-rank-badge" aria-label="Rank Hadal">
+              <svg class="ct-rank-svg"><use href="../public/assets/svg/rank-emblems.svg#rank-hadal"/></svg>
+              <span class="ct-rank-caption">HADAL RANK</span>
+            </div>
+          </div>
+
+          <div class="ct-summary-grid">
+            <div class="ct-stat-tile is-highlight">
+              <span class="ct-micro-label">MAX DEPTH</span>
+              <strong>9,420<small>M</small></strong>
+            </div>
+            <div class="ct-stat-tile">
+              <span class="ct-micro-label">FINAL SCORE</span>
+              <strong>148,900</strong>
+            </div>
+            <div class="ct-stat-tile">
+              <span class="ct-micro-label">ACCURACY</span>
+              <strong>94.6%</strong>
+            </div>
+            <div class="ct-stat-tile">
+              <span class="ct-micro-label">PEAK COMBO</span>
+              <strong>×12</strong>
+            </div>
+            <div class="ct-stat-tile">
+              <span class="ct-micro-label">STRATUM</span>
+              <strong>HADAL FLOOR</strong>
+            </div>
+            <div class="ct-stat-tile">
+              <span class="ct-micro-label">HARDEST CHORD</span>
+              <strong>F♯m7♭5</strong>
+            </div>
+          </div>
+
+          <!-- Daily Trench Share Card Preview -->
+          <div class="ct-share-preview">
+            <div class="ct-share-art"></div>
+            <div class="ct-share-content">
+              <div class="ct-share-top">
+                <span class="ct-share-tag">CHORD TRENCH · DAILY #482</span>
+                <span class="ct-share-depth">9,420M · RANK HD</span>
+              </div>
+              <div class="ct-share-strata-bar" aria-label="Strata progression bar">
+                <span class="s-twilight" title="Twilight"></span>
+                <span class="s-midnight" title="Midnight"></span>
+                <span class="s-abyssal" title="Abyssal"></span>
+                <span class="s-hadal" title="Hadal"></span>
+              </div>
+              <p class="ct-share-snippet">42 gates breached · 94.6% accuracy · Peak ×12</p>
+            </div>
+            <button class="ct-cta-brass" type="button" id="copyShareBtn">
+              <svg class="ct-icon"><use href="../public/assets/svg/icons.svg#icon-share"/></svg>
+              <span>COPY SHARE CARD</span>
+            </button>
+          </div>
+
+          <div class="ct-summary-actions">
+            <button class="ct-cta-primary" type="button" data-launch-gameplay="endless">
+              <svg class="ct-icon"><use href="../public/assets/svg/icons.svg#icon-retry"/></svg>
+              <span>DIVE AGAIN</span>
+            </button>
+            <button class="ct-cta-ghost" type="button" data-go-screen="title">CHANGE MODE</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Layer 100: Toast Notification -->
+      <div class="ct-toast" id="ctToast" role="status" aria-live="polite" hidden>
+        Daily Trench share card copied to clipboard!
+      </div>
+    </div>
+  </main>
+
+  <script src="./preview.js"></script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+/* ============================================================================
+   CHORD TRENCH — HADAL RESONANCE DESIGN TOKENS
+   Framework-agnostic CSS Custom Properties for HTML/SVG HUD & Canvas Bridge
+   ============================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap');
+
+:root {
+  /* --------------------------------------------------------------------------
+     1. Core Palette — Abyssal Foundations & Instrument Surfaces
+     -------------------------------------------------------------------------- */
+  --ct-bg-void: #03070c;
+  --ct-bg-abyss: #050c14;
+  --ct-bg-basalt: #0b1a28;
+  --ct-bg-trench: #0e2436;
+
+  --ct-surface-console: rgba(9, 20, 32, 0.88);
+  --ct-surface-panel: rgba(11, 25, 39, 0.82);
+  --ct-surface-elevated: rgba(16, 36, 54, 0.92);
+  --ct-surface-glass: rgba(14, 34, 52, 0.56);
+  --ct-surface-modal: rgba(7, 15, 25, 0.94);
+
+  /* Oxidized Brass & Titanium Hardware Trim */
+  --ct-brass-dark: #755322;
+  --ct-brass-mid: #b8843c;
+  --ct-brass-bright: #d8a353;
+  --ct-brass-highlight: #f3cc86;
+  --ct-titanium-border: rgba(132, 186, 214, 0.22);
+  --ct-brass-border: rgba(216, 163, 83, 0.36);
+
+  /* Ink & Typography Hierarchy */
+  --ct-ink-primary: #eef8fc;
+  --ct-ink-secondary: #98b9cb;
+  --ct-ink-muted: #59798e;
+  --ct-ink-brass: #f0ca86;
+
+  /* --------------------------------------------------------------------------
+     2. Semantic & Gameplay State Colors
+     -------------------------------------------------------------------------- */
+  /* Idle / Active Sonar */
+  --ct-sonar: #2cf2d5;
+  --ct-sonar-soft: rgba(44, 242, 213, 0.18);
+  --ct-sonar-deep: #0b7a75;
+
+  /* Harmonic Hit & Perfect Resonance */
+  --ct-hit: #5fffe0;
+  --ct-perfect: #ffd166;
+  --ct-perfect-core: #fff4cc;
+
+  /* Tension / Approaching Threshold */
+  --ct-tension: #ff8c32;
+  --ct-tension-soft: rgba(255, 140, 50, 0.22);
+
+  /* Dissonant Miss / Hull Breach */
+  --ct-miss: #ff3b5c;
+  --ct-miss-soft: rgba(255, 59, 92, 0.24);
+
+  /* Harmonic Bloom (Fever Overdrive) */
+  --ct-fever-cyan: #48fff0;
+  --ct-fever-gold: #ffd166;
+  --ct-fever-violet: #b685ff;
+
+  /* Stratum Ambient Defaults (Overridden per [data-stratum]) */
+  --ct-stratum-accent: #2cf2d5;
+  --ct-stratum-secondary: #38bdf8;
+  --ct-stratum-fog: rgba(7, 32, 48, 0.65);
+  --ct-stratum-glow: rgba(44, 242, 213, 0.32);
+
+  /* Piano Tactile Console Materials */
+  --ct-key-white-top: #edf4f7;
+  --ct-key-white-face: #c7d8e2;
+  --ct-key-white-lip: #8da5b5;
+  --ct-key-black-top: #1c2a38;
+  --ct-key-black-face: #0c141d;
+  --ct-key-black-edge: #354c61;
+
+  /* --------------------------------------------------------------------------
+     3. Gradients, Glows & Shadows
+     -------------------------------------------------------------------------- */
+  --ct-grad-brass: linear-gradient(135deg, #f3cc86 0%, #d8a353 42%, #8e6429 100%);
+  --ct-grad-sonar: linear-gradient(180deg, rgba(44, 242, 213, 0.92) 0%, rgba(16, 152, 168, 0.82) 100%);
+  --ct-grad-panel: linear-gradient(180deg, rgba(14, 32, 48, 0.9) 0%, rgba(6, 15, 24, 0.94) 100%);
+  --ct-grad-fever: linear-gradient(90deg, #2cf2d5 0%, #ffd166 50%, #b685ff 100%);
+  --ct-grad-danger: linear-gradient(180deg, rgba(255, 59, 92, 0.28) 0%, rgba(255, 59, 92, 0.04) 100%);
+
+  --ct-glow-sonar: 0 0 18px rgba(44, 242, 213, 0.42), 0 0 42px rgba(44, 242, 213, 0.18);
+  --ct-glow-perfect: 0 0 22px rgba(255, 209, 102, 0.55), 0 0 48px rgba(95, 255, 224, 0.28);
+  --ct-glow-tension: 0 0 20px rgba(255, 140, 50, 0.48);
+  --ct-glow-miss: 0 0 24px rgba(255, 59, 92, 0.6);
+  --ct-glow-brass: 0 0 14px rgba(216, 163, 83, 0.34);
+
+  --ct-shadow-panel: 0 14px 36px rgba(1, 5, 10, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --ct-shadow-modal: 0 24px 64px rgba(0, 3, 8, 0.88), inset 0 1px 0 rgba(216, 163, 83, 0.25);
+  --ct-shadow-key-white: 0 5px 0 var(--ct-key-white-lip), 0 8px 14px rgba(0, 0, 0, 0.55);
+  --ct-shadow-key-black: 0 4px 0 #05090e, 0 6px 10px rgba(0, 0, 0, 0.72);
+
+  /* --------------------------------------------------------------------------
+     4. Typography Scale
+     -------------------------------------------------------------------------- */
+  --ct-font-display: 'Chakra Petch', 'Space Grotesk', system-ui, sans-serif;
+  --ct-font-chord: 'Space Grotesk', 'Chakra Petch', system-ui, sans-serif;
+  --ct-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --ct-font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  --ct-text-xs: 0.6875rem;   /* 11px */
+  --ct-text-sm: 0.8125rem;   /* 13px */
+  --ct-text-md: 0.9375rem;   /* 15px */
+  --ct-text-lg: 1.125rem;    /* 18px */
+  --ct-text-xl: 1.5rem;      /* 24px */
+  --ct-text-2xl: 2rem;       /* 32px */
+  --ct-text-chord: clamp(1.75rem, 2.8vw, 2.5rem);
+  --ct-text-hero: clamp(2.1rem, 4.4vw, 3.6rem);
+
+  /* --------------------------------------------------------------------------
+     5. Spacing Grid (4px / 8px Base), Radii & Z-Index Stack
+     -------------------------------------------------------------------------- */
+  --ct-sp-1: 4px;
+  --ct-sp-2: 8px;
+  --ct-sp-3: 12px;
+  --ct-sp-4: 16px;
+  --ct-sp-5: 20px;
+  --ct-sp-6: 24px;
+  --ct-sp-8: 32px;
+  --ct-sp-10: 40px;
+
+  --ct-radius-xs: 4px;
+  --ct-radius-sm: 8px;
+  --ct-radius-md: 12px;
+  --ct-radius-lg: 16px;
+  --ct-radius-pill: 9999px;
+
+  --ct-z-bg-art: 0;
+  --ct-z-bg-canvas: 10;
+  --ct-z-chasm-gates: 20;
+  --ct-z-emitter: 30;
+  --ct-z-hud: 40;
+  --ct-z-console: 50;
+  --ct-z-vfx-overlay: 60;
+  --ct-z-modal: 80;
+  --ct-z-toast: 100;
+
+  /* --------------------------------------------------------------------------
+     6. Motion & Easing Curves
+     -------------------------------------------------------------------------- */
+  --ct-ease-sonar: cubic-bezier(0.16, 1, 0.3, 1);
+  --ct-ease-snap: cubic-bezier(0.22, 1.25, 0.36, 1);
+  --ct-ease-shatter: cubic-bezier(0.12, 0.92, 0.24, 1);
+  --ct-ease-key-press: cubic-bezier(0.2, 0, 0, 1);
+
+  --ct-dur-key: 55ms;
+  --ct-dur-hover: 160ms;
+  --ct-dur-hit: 440ms;
+  --ct-dur-modal: 240ms;
+  --ct-dur-stratum: 900ms;
+
+  /* --------------------------------------------------------------------------
+     7. Dynamic Runtime Hooks (Mutated by Game Logic or Preview Lab)
+     -------------------------------------------------------------------------- */
+  --gate-y: 0.36;
+  --gate-urgency: 0.25;
+  --combo-charge: 0.4;
+  --descent-speed: 1;
+  --osc-energy: 0.35;
+}
+
+/* ============================================================================
+   Depth Strata Themes ([data-stratum])
+   ============================================================================ */
+[data-stratum="twilight"] {
+  --ct-stratum-accent: #2cf2d5;
+  --ct-stratum-secondary: #5cc8ff;
+  --ct-stratum-fog: rgba(11, 48, 68, 0.56);
+  --ct-stratum-glow: rgba(44, 242, 213, 0.34);
+}
+
+[data-stratum="midnight"] {
+  --ct-stratum-accent: #1ed6c8;
+  --ct-stratum-secondary: #3b82f6;
+  --ct-stratum-fog: rgba(5, 16, 30, 0.72);
+  --ct-stratum-glow: rgba(30, 214, 200, 0.32);
+}
+
+[data-stratum="abyssal"] {
+  --ct-stratum-accent: #3cf2ff;
+  --ct-stratum-secondary: #a87bff;
+  --ct-stratum-fog: rgba(10, 8, 28, 0.78);
+  --ct-stratum-glow: rgba(168, 123, 255, 0.34);
+}
+
+[data-stratum="hadal"] {
+  --ct-stratum-accent: #ffb830;
+  --ct-stratum-secondary: #ff6b35;
+  --ct-stratum-fog: rgba(18, 8, 6, 0.76);
+  --ct-stratum-glow: rgba(255, 184, 48, 0.38);
+  --ct-sonar: #ffb830;
+  --ct-sonar-soft: rgba(255, 184, 48, 0.2);
+}
+
+/* ============================================================================
+   Global VFX States ([data-vfx])
+   ============================================================================ */
+[data-vfx="fever"] {
+  --ct-stratum-accent: #ffd166;
+  --ct-stratum-glow: rgba(255, 209, 102, 0.52);
+}
+
+[data-vfx="danger"] {
+  --ct-stratum-glow: rgba(255, 59, 92, 0.48);
+}
+
+/* ============================================================================
+   Reduced Motion Accessibility Override
+   ============================================================================ */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ct-dur-key: 0ms;
+    --ct-dur-hover: 0ms;
+    --ct-dur-hit: 120ms;
+    --ct-dur-modal: 0ms;
+    --ct-dur-stratum: 0ms;
+  }
+}
