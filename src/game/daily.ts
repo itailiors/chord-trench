@@ -1,4 +1,4 @@
-/** Daily Trench: UTC date key, run number, seed and share card. */
+/** Daily Trench: local-day date key, run number, seed and share card. */
 import { type Stratum, stratumForDepth } from '../theory/chords';
 import { hashString } from './rng';
 import type { GateOutcome, Rank } from './scoring';

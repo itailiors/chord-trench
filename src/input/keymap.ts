@@ -33,7 +33,20 @@ export function clampBase(b: number): number {
   return Math.min(BASE_MAX, Math.max(BASE_MIN, Math.round(b / 12) * 12));
 }
 
-/** Keycap label for `midi` when A sits on `base`, or '' if the key isn't under the fingers. */
-export function capFor(midi: number, base: number): string {
-  return QWERTY_LABELS[midi - base] ?? '';
+/**
+ * Keycap labels for every drawn key when A sits on `base`. Notes outside the drawn deck
+ * [lo, hi] fold onto it by octave (that's where they light up), so a key can carry two
+ * letters, e.g. "A/K" when K's C5 folds onto the C4 key.
+ */
+export function keycapLabels(base: number, lo: number, hi: number): Map<number, string> {
+  const caps = new Map<number, string[]>();
+  for (let offset = 0; offset <= 17; offset++) {
+    let m = base + offset;
+    while (m < lo) m += 12;
+    while (m > hi) m -= 12;
+    const list = caps.get(m) ?? [];
+    list.push(QWERTY_LABELS[offset]);
+    caps.set(m, list);
+  }
+  return new Map([...caps].map(([m, l]) => [m, l.join('/')]));
 }

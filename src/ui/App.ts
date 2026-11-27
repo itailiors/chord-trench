@@ -10,7 +10,7 @@ import { type Patch, Persistence, type Settings } from '../game/persistence';
 import { randomSeed } from '../game/rng';
 import { type ActiveGate, GameSession, type Mode, type RunSummary } from '../game/session';
 import { InputHub, type MidiStatus } from '../input/InputHub';
-import { capFor } from '../input/keymap';
+import { keycapLabels } from '../input/keymap';
 import {
   type ChordTarget, STRATA, STRATUM_FLOOR, type Stratum, VOICING_BADGE, chordHtml, chordToneText, voiceInRange,
 } from '../theory/chords';
@@ -604,11 +604,11 @@ export class App {
 
   /** Keycap letters follow the computer-keyboard octave (A = base C). */
   private renderKeycaps(): void {
-    const base = this.input.qwertyBase;
+    const labels = keycapLabels(this.input.qwertyBase, this.range.lo, this.range.hi);
     for (const [m, el] of this.keyEls) {
       const cap = el.querySelector<HTMLElement>('.ct-key-cap');
       if (!cap) continue;
-      const label = capFor(m, base);
+      const label = labels.get(m) ?? '';
       cap.textContent = label;
       cap.hidden = !label;
     }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { HUB_KEY, doneRecord, emitHubRecord, hubStats, progressRecord } from '../src/game/hubRecord';
 import type { DailyResult, KV } from '../src/game/persistence';
 import { InputHub } from '../src/input/InputHub';
-import { capFor, clampBase } from '../src/input/keymap';
+import { clampBase, keycapLabels } from '../src/input/keymap';
 
 const key = (code: string, extra: Partial<KeyboardEvent> = {}) =>
   ({ code, repeat: false, ctrlKey: false, metaKey: false, altKey: false, preventDefault() {}, ...extra }) as KeyboardEvent;
@@ -52,11 +52,16 @@ describe('computer keyboard (Reharm Lab layout)', () => {
     expect(off).toEqual([60]);
   });
 
-  it('labels keycaps relative to the current octave', () => {
-    expect(capFor(60, 60)).toBe('A');
-    expect(capFor(77, 60)).toBe("'");
-    expect(capFor(59, 60)).toBe('');
-    expect(capFor(48, 48)).toBe('A');
+  it('labels keycaps where the notes actually land, folding into the drawn deck', () => {
+    const desk = keycapLabels(60, 48, 71); // desktop deck C3–B4, A = C4
+    expect(desk.get(60)).toBe('A/K'); // K = C5 folds onto C4
+    expect(desk.get(65)).toBe("F/'");
+    expect(desk.get(71)).toBe('J');
+    expect(desk.get(59)).toBeUndefined();
+    const mobile = keycapLabels(48, 60, 77); // mobile deck C4–F5 after Z
+    expect(mobile.get(60)).toBe('A/K');
+    expect(mobile.get(72)).toBeUndefined();
+    expect(keycapLabels(48, 48, 71).get(48)).toBe('A');
   });
 });
 
