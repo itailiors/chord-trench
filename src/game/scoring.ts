@@ -7,7 +7,7 @@ export const HULL_MAX = 4;
 export const FEVER_DURATION = 8;
 export const IFRAME_SECONDS = 1.2;
 /** Gate position (0 top … 1 threshold) before which a clean breach is PERFECT. */
-export const PERFECT_WINDOW = 0.5;
+export const PERFECT_WINDOW = 0.35;
 
 const MULTIPLIER_STEPS: [streak: number, mult: number][] = [
   [22, 12],
