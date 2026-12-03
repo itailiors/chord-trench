@@ -7,6 +7,7 @@ import { AudioEngine } from '../audio/AudioEngine';
 import { dailyLabel, dailyNumber, dailySeed, shareCardText, localDateKey } from '../game/daily';
 import { HUB_SHARE_URL, HUB_URL, LAB_CHANGES_URL, doneRecord, emitHubRecord, hubStats, progressRecord } from '../game/hubRecord';
 import { type Patch, Persistence, type Settings } from '../game/persistence';
+import { fishDue, fishHintsAllowed, pickFishTarget } from '../game/fishHint';
 import { randomSeed } from '../game/rng';
 import { type ActiveGate, GameSession, type Mode, type RunSummary } from '../game/session';
 import { InputHub, type MidiStatus } from '../input/InputHub';
@@ -52,6 +53,9 @@ export class App {
   private flashes = new Map<number, { state: 'correct' | 'wrong'; until: number }>();
   private heldDisplay = new Map<number, number>();
   private hintMidis: number[] = [];
+  /** Keys a fish has pointed at for the current gate (lit as hints until it resolves). */
+  private fishMidis: number[] = [];
+  private fishLeaps = 0;
   private lastFrame = 0;
   private lastSummary: RunSummary | null = null;
   private lastShare = '';
@@ -284,6 +288,8 @@ export class App {
     this.setText($('gateNotesHint'), chordToneText(c));
     this.renderNextPill(next);
     this.hintMidis = voiceInRange(c, this.range.lo, this.range.hi);
+    this.fishMidis = [];
+    this.fishLeaps = 0;
     this.shell.style.setProperty('--gate-y', '0');
     if (this.settings.earOnly) setTimeout(() => this.replayTarget(), 160);
   }
@@ -628,7 +634,10 @@ export class App {
       this.range = next;
       this.heldDisplay.clear();
       this.renderPiano();
-      if (this.session?.gate) this.hintMidis = voiceInRange(this.session.gate.chord, next.lo, next.hi);
+      if (this.session?.gate) {
+        this.hintMidis = voiceInRange(this.session.gate.chord, next.lo, next.hi);
+        this.fishMidis = this.fishMidis.map((m) => foldIntoRange(m, next.lo, next.hi));
+      }
     }
     this.vfx.resize();
     const shell = this.shell.getBoundingClientRect();
@@ -732,18 +741,70 @@ export class App {
 
     // Piano key states
     const showHints = live && this.shell.dataset.assist === 'hints';
+    if (g && live && !showHints) this.updateFish(g.y);
     for (const [m, el] of this.keyEls) {
       let state: KeyState = 'idle';
       const flash = this.flashes.get(m);
       if (this.heldDisplay.has(m)) state = 'active';
       else if (flash && flash.until > now) state = flash.state;
-      else if (showHints && this.hintMidis.includes(m)) state = 'hint';
+      else if (live && (showHints ? this.hintMidis : this.fishMidis).includes(m)) state = 'hint';
       if (flash && flash.until <= now) this.flashes.delete(m);
       if (this.keyStates.get(m) !== state) {
         this.keyStates.set(m, state);
         el.dataset.keyState = state;
       }
     }
+  }
+
+  /** Close to the threshold, a fish leaps from the chord to one key still missing (never on hard settings). */
+  private updateFish(y: number): void {
+    if (!fishHintsAllowed(this.settings) || this.fishLeaps >= fishDue(y)) return;
+    this.fishLeaps = fishDue(y);
+    const target = pickFishTarget(this.hintMidis, this.heldDisplay.keys(), this.fishMidis);
+    if (target === null) return;
+    const gateIndex = this.session?.gate?.index;
+    const land = () => {
+      if (this.session?.gate?.index === gateIndex && !this.fishMidis.includes(target)) this.fishMidis.push(target);
+    };
+    const key = this.keyEls.get(target);
+    if (!key || this.reducedMotion) return land();
+    this.launchFish($('gateChordSymbol'), key, land);
+  }
+
+  private launchFish(from: HTMLElement, to: HTMLElement, onLand: () => void): void {
+    const s = this.shell.getBoundingClientRect();
+    const a = from.getBoundingClientRect();
+    const b = to.getBoundingClientRect();
+    const x0 = a.left + a.width / 2 - s.left;
+    const y0 = a.top + a.height / 2 - s.top;
+    const x1 = b.left + b.width / 2 - s.left;
+    const y1 = b.top + Math.min(b.height * 0.3, 40) - s.top;
+    const arc = Math.max(50, Math.abs(y1 - y0) * 0.35);
+    const fish = document.createElement('div');
+    fish.className = 'ct-hint-fish';
+    fish.setAttribute('aria-hidden', 'true');
+    fish.innerHTML =
+      '<svg viewBox="0 0 32 16"><path d="M30 8 Q22 0 10 3 L2 0 L5 8 L2 16 L10 13 Q22 16 30 8Z"/><circle cx="24" cy="7" r="1.4"/></svg>';
+    this.shell.appendChild(fish);
+    // Parabolic leap: up out of the gate, then down onto the key; the fish faces its velocity.
+    const point = (t: number) => ({ x: x0 + (x1 - x0) * t, y: y0 + (y1 - y0) * t - arc * 4 * t * (1 - t) });
+    const frames: Keyframe[] = [];
+    const steps = 14;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const p = point(t);
+      const q = point(Math.min(1, t + 0.02));
+      const r = point(Math.max(0, t - 0.02));
+      const angle = (Math.atan2(q.y - r.y, q.x - r.x) * 180) / Math.PI;
+      const scale = t < 0.15 ? 0.4 + t * 4 : t > 0.9 ? 1 - (t - 0.9) * 5 : 1;
+      frames.push({ transform: `translate(${p.x}px, ${p.y}px) translate(-50%, -50%) rotate(${angle}deg) scale(${scale})`, offset: t });
+    }
+    const anim = fish.animate(frames, { duration: 620, easing: 'linear', fill: 'forwards' });
+    anim.onfinish = () => {
+      fish.remove();
+      onLand();
+    };
+    anim.oncancel = () => fish.remove();
   }
 
   private setStratum(s: Stratum): void {

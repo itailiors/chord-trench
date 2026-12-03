@@ -124,6 +124,21 @@
   border-radius: var(--ct-radius-md);
 }
 
+/* Late-gate rescue hint: a bioluminescent fish leaps from the chord to a missing key (App.launchFish). */
+.ct-hint-fish {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: var(--ct-z-vfx-overlay);
+  width: 30px;
+  height: 15px;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px var(--ct-sonar));
+}
+
+.ct-hint-fish svg { display: block; width: 100%; height: 100%; fill: var(--ct-sonar); }
+.ct-hint-fish circle { fill: var(--ct-bg-void); }
+
 @container (max-width: 767px) {
   .daily-bridge-bar { margin: -14px -16px 0; }
   .ct-home-btn { display: none; }
