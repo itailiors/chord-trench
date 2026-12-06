@@ -1,10 +1,13 @@
 /** One dive: gate spawning/descent, note judging, timing, and run-state transitions. DOM-free. */
 import { type ChordTarget, type Stratum, chordText, stratumForDepth } from '../theory/chords';
 import { generateChord, type Rng } from '../theory/generator';
-import { type Strictness, isChordTone, matchChord } from '../theory/matcher';
+import { type Strictness, detectChordTarget, isChordTone, matchChord } from '../theory/matcher';
 import { ChordWindow } from './chordWindow';
 import { DAILY_GATES, METERS_PER_GATE } from './daily';
 import { mulberry32 } from './rng';
+import {
+  type GateConstraint, RARITY_MODE_DEFAULT, chordKey, generateConstraint, rarityMultiplier, satisfiesConstraint,
+} from './rarity';
 import * as S from './scoring';
 
 export type Mode = 'endless' | 'daily' | 'practice';
@@ -16,10 +19,14 @@ export interface ActiveGate {
   y: number;
   travel: number;
   clean: boolean;
+  /** Rarity mode only: any chord meeting this breaches the gate (`chord` is then just a hint). */
+  constraint?: GateConstraint;
 }
 
 export interface BreachEvent {
   gate: ActiveGate;
+  /** Rarity mode only: the chord the player played and its rarity multiplier. */
+  played?: { text: string; multiplier: number };
   perfect: boolean;
   points: number;
   bassOk: boolean;
@@ -58,6 +65,8 @@ export interface SessionOptions {
   seed: number;
   strictness: Strictness;
   events?: SessionEvents;
+  /** Prototype rarity mode (docs/TODO.md). Off by default. */
+  rarity?: boolean;
 }
 
 /** Seconds between a resolve and the next spawn. */
@@ -90,8 +99,12 @@ export class GameSession {
   private readonly window = new ChordWindow();
   private readonly events: SessionEvents;
   private pendingEnd = false;
+  readonly rarity: boolean;
+  /** Rarity mode: chord keys already played this run. */
+  private readonly usedChords = new Set<string>();
 
   constructor(opts: SessionOptions) {
+    this.rarity = opts.rarity ?? RARITY_MODE_DEFAULT;
     this.mode = opts.mode;
     this.strictness = opts.strictness;
     this.events = opts.events ?? {};
@@ -154,7 +167,8 @@ export class GameSession {
     this.window.press(midi, now);
     const g = this.gate;
     if (!g || (this.phase !== 'descending' && this.phase !== 'stalled')) return;
-    const correct = isChordTone(g.chord, midi);
+    // Rarity mode has no wrong notes: only the finished chord is judged.
+    const correct = this.rarity || isChordTone(g.chord, midi);
     this.run = S.applyNote(this.run, correct);
     if (!correct) g.clean = false;
     this.events.noteJudged?.(midi, correct);
@@ -204,6 +218,7 @@ export class GameSession {
       clean: true,
     };
     this.next = generateChord(this.rng, (index + 1) * METERS_PER_GATE, chord);
+    if (this.rarity) this.gate.constraint = generateConstraint(this.rng);
     this.phase = 'descending';
     this.window.consume();
     this.events.gateSpawn?.(this.gate, this.next);
@@ -212,6 +227,10 @@ export class GameSession {
   private evaluate(now: number): void {
     const g = this.gate!;
     const notes = this.window.active(now);
+    if (this.rarity) {
+      this.evaluateRarity(g, notes);
+      return;
+    }
     const m = matchChord(g.chord, notes, this.strictness);
     if (!m.match) return;
     const r = S.applyBreach(this.run, {
@@ -225,6 +244,30 @@ export class GameSession {
     this.run = r.state;
     this.window.consume();
     this.events.breach?.({ gate: g, perfect: r.perfect, points: r.points, bassOk: m.bassOk, feverStarted: r.feverStarted, notes });
+    this.afterResolve();
+  }
+
+  /** Rarity mode: any chord meeting the gate's constraint breaches; rarer chords score more. */
+  private evaluateRarity(g: ActiveGate, notes: number[]): void {
+    const det = detectChordTarget(notes);
+    if (!det || !g.constraint || !satisfiesConstraint(det.chord, g.constraint)) return;
+    const multiplier = rarityMultiplier(det.chord, this.usedChords);
+    const r = S.applyBreach(this.run, {
+      gateY: g.y,
+      clean: g.clean && this.phase !== 'stalled',
+      bassOk: true,
+      difficulty: det.chord.difficulty,
+      noteCount: det.chord.required.length,
+      chordText: det.text,
+    });
+    const points = Math.round((r.points * multiplier) / 10) * 10;
+    this.run = { ...r.state, score: r.state.score + (points - r.points) };
+    this.usedChords.add(chordKey(det.chord));
+    this.window.consume();
+    this.events.breach?.({
+      gate: g, perfect: r.perfect, points, bassOk: true, feverStarted: r.feverStarted, notes,
+      played: { text: det.text, multiplier },
+    });
     this.afterResolve();
   }
 
