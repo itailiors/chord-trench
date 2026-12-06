@@ -1,5 +1,6 @@
 /**
- * Rarity mode prototype (docs/TODO.md): pure helpers, not wired into the session or UI yet.
+ * Rarity mode prototype (docs/TODO.md): pure helpers. GameSession uses them when created with
+ * `rarity: true` (off by default, engine only: no UI toggle yet).
  *
  * A gate sets a constraint (root or bass note). A chord that satisfies the constraint "breaches"
  * the gate. Rarer qualities and voicings, and chords not yet used this run, earn bigger multipliers;
@@ -42,6 +43,21 @@ export function rarityMultiplier(c: ChordTarget, used: ReadonlySet<string>): num
   const key = chordKey(c);
   if (!used.has(key)) return base * NOVEL_BONUS;
   return PLAIN_TRIADS.has(c.quality.id) ? base * REPEAT_TRIAD_FACTOR : base;
+}
+
+/** Flag: rarity mode is off unless a session is created with `rarity: true`. */
+export const RARITY_MODE_DEFAULT = false;
+
+/** Draw a gate constraint from a seeded rng: 2/3 root, 1/3 bass note. */
+export function generateConstraint(rng: () => number): GateConstraint {
+  const kind = rng() < 2 / 3 ? 'root' : 'bass';
+  return { kind, pc: Math.floor(rng() * 12) };
+}
+
+/** Short label for a constraint, e.g. "root C" or "bass E♭". */
+export function constraintText(c: GateConstraint): string {
+  const names = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+  return `${c.kind} ${names[pc(c.pc)]}`;
 }
 
 /** True when the chord satisfies the gate's constraint, i.e. it breaches the gate. */

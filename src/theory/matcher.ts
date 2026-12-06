@@ -39,10 +39,18 @@ const DETECT_ORDER: QualityId[] = [
  * Returns null if it is not a chord in the library.
  */
 export function detectChord(midis: readonly number[]): string | null {
+  return detectChordTarget(midis)?.text ?? null;
+}
+
+/**
+ * Like detectChord, but also returns the chord as a ChordTarget (voicing guessed from the bass:
+ * root, 1st or 2nd inversion). Used by rarity mode to score whatever the player chose to play.
+ */
+export function detectChordTarget(midis: readonly number[]): { text: string; chord: ChordTarget } | null {
   const pcs = new Set(midis.map(pc));
   if (pcs.size < 3) return null;
   const bass = pc(Math.min(...midis));
-  let best: { text: string; score: number } | null = null;
+  let best: { text: string; score: number; chord: ChordTarget } | null = null;
   for (const id of DETECT_ORDER) {
     const quality = QUALITIES[id];
     for (let rootPc = 0; rootPc < 12; rootPc++) {
@@ -52,17 +60,20 @@ export function detectChord(midis: readonly number[]): string | null {
       // Prefer exact full sets, the root in the bass, and simpler qualities.
       const score = (full.length - pcs.size) * 10 + (rootPc === bass ? 0 : 5) + DETECT_ORDER.indexOf(id) * 0.1;
       if (best && score >= best.score) continue;
-      const chord = makeChord(rootSpelling(rootPc, quality), id);
-      let text = chordText(chord);
+      const rootChord = makeChord(rootSpelling(rootPc, quality), id);
+      let text = chordText(rootChord);
+      let chord = rootChord;
       if (rootPc !== bass) {
         // Root-position tones follow interval order, so the bass tone shares the interval's index.
         const idx = quality.intervals.findIndex((iv) => pc(rootPc + iv) === bass);
-        text += '/' + spellingText(chord.tones[idx]);
+        text += '/' + spellingText(rootChord.tones[idx]);
+        if (idx === 1) chord = makeChord(rootChord.root, id, 'inv1');
+        else if (idx === 2) chord = makeChord(rootChord.root, id, 'inv2');
       }
-      best = { text, score };
+      best = { text, score, chord };
     }
   }
-  return best?.text ?? null;
+  return best ? { text: best.text, chord: best.chord } : null;
 }
 
 /** "C4 · E4 · G4" for the INPUT pill. */
